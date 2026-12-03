@@ -200,6 +200,17 @@ challenges can reach 100%. Setups of 4+ score as before.
 - Live stage only. Three parts: Plan it (build from scratch), Fix it (the same band set up
   by "someone else" with 3-4 seeded faults), Explain it (two written answers). Weights
   50 / 30 / 20; Part 3 is scored by the teacher in the batch view.
+- Flow details (`QuizPanel.tsx`, `App.tsx`): the intro is three short colour-coded cards (Plan it /
+  Fix it / Explain it) and a Start button, no band list; the lineup shows from Part 1 on. Starting
+  Part 1 keeps whatever is already on the stage (it used to wipe it). Part 2 opens with the mixer
+  closed and a bouncing hint bubble over the expand button (`showHint` on `MixerConsole`; gone once
+  the mixer is opened; the tail is a rotated square so it reads as one shape). Part 3 has "Part 1 setup"
+  / "Part 2 setup" look-back buttons (`quizView`): they load the frozen plot (second pass if there
+  was one) so students can see what they are writing about; edits while looking are not kept, and
+  leaving restores the plot they had.
+- Stage size: Part 1 is the Standard stage; Part 2 and after are the Large stage (`quizStageFor`,
+  `loadQuizPlot(plot, size)`; batch review shows Part 2 on Large). The PA-zone check in
+  `liveOutputsOf` counts a plot that fits EITHER size, so old Standard Part 2 plots still grade.
 - No coaching while it runs (`QuietChecksContext`): no "!" badges, no mixer chain warnings,
   no signal-path HUD, and refused cables say only "That connection isn't possible."
 - Part 1 checklist per source (`evaluatePlan`): right input (mic / DI / direct), cabled to
@@ -219,6 +230,24 @@ challenges can reach 100%. Setups of 4+ score as before.
   down, DJ gain too high). One per source. Score = faults fixed + "left everything else
   working". Part 2 has a Line check: students tick each source once they hear it on its own
   channel (their own tick, not graded; unticked ones get a reminder at submit; kept as `lc`).
+- Part 2 layout (`buildWorkingSetup`): built for the Large stage so a fault is easy to see.
+  One row for up to 3 units, two rows for 4+, per-unit widths in `UNIT_W`, nothing on the snake.
+  Mics and DIs are placed with `micSpot` / `diSpot`, which copy where the app puts a mic or DI you
+  assign to a source (mic centred under the source, drum mics overlapping the front of the drum,
+  several mics side by side; DI beside the source with `DEVICE_GAP` so the cable shows on both sides
+  of the "assigned" tag). Injected faults reuse the same spots. Layout code must never add or reorder
+  `rng.next()` calls: the faults are seeded from the same stream. Mics are added after their sources
+  so they draw in front.
+- Part 2 scoring and wording: an electric guitar's mic goes on its AMP, so fault labels say "no mic on
+  the guitar amp" (`errorLabel`), and an unfixed mic fault adds a note saying what is still wrong
+  (`micNote`: mic on the guitar, wrong mic on the amp, amp has no mic). A Laptop / Phone or DJ Rig with
+  only one side connected earns HALF credit on that fault (`ScoredItem.part`, `halfway` in
+  `evaluateFix`; a second pass that finishes it is still half). "Not patched" on a Laptop / DJ Rig needs
+  both sides (like Part 1); a keyboard on one mono channel is still fine. "What you missed" shows each
+  line once (a missing source fails every check with the same words).
+- Channel labels (`deriveChannelLabel`, patch handler in `App.tsx`): one patched channel of a stereo
+  Laptop / Phone or DJ Rig reads "LAPTOP L" / "DJ L" (a lone mono DI on a Laptop / DJ Rig is L or R by cabling
+  order) so the missing side stands out on the mixer and snake. Keys on a Stereo DI stay unlabelled.
 - The code records when Part 1 started (`st`) and when the quiz was finished (`fn`). The batch
   view and CSV show both and the minutes taken, to help spot retakes in another window
   (there is no way to block them without logins). Random `/quiz` gives a retake a new gig.
@@ -249,7 +278,8 @@ engine's output gate is closed and a notice explains why. Learn is exempt (its P
   Stereo Breakout into a Stereo DI or into two mono DIs (one leg each). Plays a backing
   track built from the piano, bass and acoustic guitar loops. In the quiz pool (v3) at 25%.
 - Cable type `breakout` (code letter `b`): Stereo Breakout, 1/8" TRS to two 1/4". Appears
-  under the 1/4" hook only while a Laptop / Phone is on the plot; it only goes from that into
+  under the 1/4" hook only while a Laptop / Phone is on the plot (olive green `#8aa34f`, its toolbar button
+  emerald; it must differ from the gold XLR); it only goes from that into
   DI(s) (the snake takes XLR). Two ends: one Stereo DI takes both, or two
   mono DIs take one each (labelled L/R in cabling order); a third leg is refused. `isDiBoxId` treats the mono and stereo DI alike in every check.
 
@@ -275,7 +305,9 @@ Format is frozen: changing keys, defaults, or the hash breaks old codes.
   every code, decodes, and grades. `BatchGradeModal` + `BatchReviewBar`
   show results and step through each student's plot. CSV export.
 - `ld` = learnDone (added Nov 2026; older codes don't have it).
-- `qz` = Quiz Mode record; cable letter `b` = Stereo Breakout (both Nov 2026).
+- `qz` = Quiz Mode record; cable letter `b` = Stereo Breakout (both Nov 2026). The breakout's default
+  colour (`#8aa34f`) lives in the codec's `CABLE_COLORS`, `CH_COLORS` (quizEngine), `learnSteps.ts`,
+  `StudioCanvas.tsx` and the icons; keep them the same (the in-progress cable in `CableLayer.tsx` is `#5d7430`).
 - Adding fields: new optional fields are safe (unknown keys pass
   through). Never reuse a short key.
 
@@ -298,6 +330,17 @@ Format is frozen: changing keys, defaults, or the hash breaks old codes.
 - Other real-world ideas floated: an 8-input budget (more sources than
   inputs, students choose), and "engineer's notes" after soundcheck
   (fix things that work but are wrong for the gig).
+
+## Working notes
+- `main` deploys to Vercel straight away: finish on a branch, push the branch, and merge to main only
+  when told. Merging a finished branch is a fast-forward unless main moved (then a normal merge).
+- Install with `bun install` (the repo uses `bun.lock`); don't commit a `package-lock.json` that `npm
+  install` creates. Check types with `npx tsc --noEmit`.
+- Quiz checks that need no browser: import `buildScenario` / `buildFixScenario` / `evaluateFix` from
+  `src/quiz/quizEngine.ts` in a `bun run` script and loop over many seeds (overlaps, working setup = 100%,
+  broken < 100%). For the UI, `/quiz?t=<template>` with Playwright works; element ids include
+  `btn-quiz-start`, `btn-quiz-submit-plan`, `btn-quiz-reveal-plan`, `btn-quiz-start-fix`,
+  `quiz-mixer-hint`, `btn-quiz-view-1` / `-2`. The bouncing hint needs `{force: true}` to click.
 
 ## Working style
 Start from the teaching goal, then shape features around it. Suggest
