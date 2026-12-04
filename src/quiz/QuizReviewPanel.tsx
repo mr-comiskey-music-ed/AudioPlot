@@ -1,19 +1,21 @@
 import React from 'react';
 import { Check, ClipboardCheck, Minus, X } from 'lucide-react';
 import { QuizGrade, formatQuizTime, quizMinutes, quizTotal } from './quizBatch';
-import { CHECK_LABELS, CheckId, CombinedResult, Credit, QUIZ_WEIGHTS } from './quizEngine';
+import { CHECK_LABELS, CheckId, CombinedResult, Credit, QUIZ_FLOOR, QUIZ_WEIGHTS } from './quizEngine';
 
 const CHECK_ORDER: CheckId[] = ['input', 'cable', 'phantom', 'stereo', 'channel'];
 const SHORT: Record<CheckId, string> = { input: 'Input', cable: 'Cable', phantom: '48V', stereo: 'Stereo', channel: 'Channel' };
 
-/** Full credit, half (fixed on the second pass), none, or not part of this source. */
+/** Full credit, 75% (fixed on the second pass), half (partly there), none, or not part of this source. */
 const Mark: React.FC<{ credit?: Credit }> = ({ credit }) =>
   credit === undefined ? (
     <Minus className="w-3.5 h-3.5 text-stone-600 mx-auto" />
   ) : credit === 1 ? (
     <Check className="w-3.5 h-3.5 text-emerald-400 mx-auto" />
+  ) : credit === 0.75 ? (
+    <span className="block mx-auto w-3.5 text-center text-[10px] font-black text-yellow-300" title="75% credit (fixed on the second pass)">¾</span>
   ) : credit === 0.5 ? (
-    <span className="block mx-auto w-3.5 text-center text-[10px] font-black text-yellow-300" title="Half credit (fixed on the second pass, or only one side of a stereo source)">½</span>
+    <span className="block mx-auto w-3.5 text-center text-[10px] font-black text-yellow-300" title="Half credit (partly there: one side of a stereo source, or the right gear only partly cabled)">½</span>
   ) : (
     <X className="w-3.5 h-3.5 text-rose-400 mx-auto" />
   );
@@ -91,11 +93,19 @@ const Answers: React.FC<{ grade: QuizGrade }> = ({ grade }) => (
   </div>
 );
 
-const Section: React.FC<{ title: string; pct?: number | null; children: React.ReactNode }> = ({ title, pct, children }) => (
+const Section: React.FC<{ title: string; pct?: number | null; raw?: number; incomplete?: boolean; children: React.ReactNode }> = ({ title, pct, raw, incomplete, children }) => (
   <div className="rounded-xl bg-white/[0.03] border border-white/10 p-2.5 space-y-1.5">
     <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-stone-400">
       <span>{title}</span>
-      {pct != null && <span className="text-stone-200">{pct}%</span>}
+      {incomplete ? (
+        <span className="text-amber-300">Incomplete</span>
+      ) : (
+        pct != null && (
+          <span className="text-stone-200">
+            {pct}%{raw != null && raw < pct && <span className="text-stone-500 normal-case font-bold"> (raw {raw}%, {QUIZ_FLOOR}% minimum)</span>}
+          </span>
+        )
+      )}
     </div>
     {children}
   </div>
@@ -103,7 +113,7 @@ const Section: React.FC<{ title: string; pct?: number | null; children: React.Re
 
 const Part3Input: React.FC<{ value?: number; onChange: (v: number | null) => void }> = ({ value, onChange }) => (
   <label className="flex items-center gap-2 text-[11px] text-stone-300">
-    Part 3 score
+    Part 3 score ({QUIZ_FLOOR}% min)
     <input
       type="number"
       min={0}
@@ -139,10 +149,10 @@ export const QuizBatchDetails: React.FC<{ grade: QuizGrade; part3?: number; onPa
         <Section title={`The gig · ${grade.scenario.title}`}>
           <div className="text-[11px] text-stone-300">{grade.scenario.sources.map((s) => s.label).join(' · ')}</div>
         </Section>
-        <Section title={`Part 1 · Plan it${grade.planC.revised ? ' (2 passes)' : ''}`} pct={grade.planC.percentage}>
+        <Section title={`Part 1 · Plan it${grade.planC.revised ? ' (2 passes)' : ''}`} pct={grade.planC.percentage} raw={grade.planC.rawPercentage} incomplete={grade.incomplete.includes('Part 1')}>
           <PlanGrid grade={grade} />
         </Section>
-        <Section title={`Part 2 · Fix it${grade.fixC?.revised ? ' (2 passes)' : ''}`} pct={grade.fixC?.percentage ?? null}>
+        <Section title={`Part 2 · Fix it${grade.fixC?.revised ? ' (2 passes)' : ''}`} pct={grade.fixC?.percentage ?? null} raw={grade.fixC?.rawPercentage} incomplete={grade.incomplete.includes('Part 2')}>
           <FixList grade={grade} />
         </Section>
       </div>
@@ -158,6 +168,9 @@ export const QuizBatchDetails: React.FC<{ grade: QuizGrade; part3?: number; onPa
         </Section>
         <Timing grade={grade} />
         {!grade.finished && <div className="text-[11px] text-amber-300">This student had not finished the quiz when they made the code.</div>}
+        {grade.incomplete.length > 0 && (
+          <div className="text-[11px] text-amber-300">Incomplete: {grade.incomplete.join(', ')}. No total is given until every part is in.</div>
+        )}
       </div>
     </div>
   );
@@ -191,10 +204,10 @@ export const QuizReviewPanel: React.FC<{ grade: QuizGrade; part: 1 | 2; onPart: 
       </div>
     </div>
     <div className="flex-1 overflow-y-auto p-3 space-y-2">
-      <Section title={`Part 1 · Plan it${grade.planC.revised ? ' (2 passes)' : ''}`} pct={grade.planC.percentage}>
+      <Section title={`Part 1 · Plan it${grade.planC.revised ? ' (2 passes)' : ''}`} pct={grade.planC.percentage} raw={grade.planC.rawPercentage} incomplete={grade.incomplete.includes('Part 1')}>
         <PlanGrid grade={grade} />
       </Section>
-      <Section title={`Part 2 · Fix it${grade.fixC?.revised ? ' (2 passes)' : ''}`} pct={grade.fixC?.percentage ?? null}>
+      <Section title={`Part 2 · Fix it${grade.fixC?.revised ? ' (2 passes)' : ''}`} pct={grade.fixC?.percentage ?? null} raw={grade.fixC?.rawPercentage} incomplete={grade.incomplete.includes('Part 2')}>
         <FixList grade={grade} />
       </Section>
       <Section title="Part 3 · Explain it">

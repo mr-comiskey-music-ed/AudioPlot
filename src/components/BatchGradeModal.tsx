@@ -322,7 +322,7 @@ export const BatchGradeModal: React.FC<BatchGradeModalProps> = ({
                           <span className="text-stone-300 truncate">{e.challengeTitle}</span>
                           <span className="text-right text-stone-200" title={e.quiz ? 'Quiz Part 1 and Part 2' : undefined}>
                             {e.quiz
-                              ? `${e.quiz.planC.percentage}% · ${e.quiz.fixC ? `${e.quiz.fixC.percentage}%` : '—'}`
+                              ? `${e.quiz.incomplete.includes('Part 1') ? '—' : `${e.quiz.planC.percentage}%`} · ${e.quiz.fixC ? `${e.quiz.fixC.percentage}%` : '—'}`
                               : `${e.evaluation.totalScore}/${e.evaluation.maxTotalScore}`}
                           </span>
                           {e.quiz ? (
@@ -331,9 +331,13 @@ export const BatchGradeModal: React.FC<BatchGradeModalProps> = ({
                               return (
                                 <span
                                   className={`text-center font-black rounded-full border px-1.5 py-0.5 ${total == null ? 'text-stone-300 border-white/20 border-dashed' : gradeColor(total)}`}
-                                  title={total == null ? 'Parts 1 and 2 only. Open the row to score Part 3.' : 'Parts 1-3 (50 / 30 / 20)'}
+                                  title={
+                                    e.quiz.incomplete.length
+                                      ? `Incomplete: ${e.quiz.incomplete.join(', ')} not submitted`
+                                      : total == null ? 'Parts 1 and 2 only. Open the row to score Part 3.' : 'Parts 1-3 (50 / 30 / 20), each part at least 50%'
+                                  }
                                 >
-                                  {total == null ? `${e.evaluation.percentage}%*` : `${total}%`}
+                                  {e.quiz.incomplete.length ? 'Incomplete' : total == null ? `${e.evaluation.percentage}%*` : `${total}%`}
                                 </span>
                               );
                             })()

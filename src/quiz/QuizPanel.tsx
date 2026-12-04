@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ClipboardCheck, Copy, Eye, Headphones, ListChecks, Play, RotateCcw, Square, Wrench, PencilLine, Send } from 'lucide-react';
+import { ClipboardCheck, Copy, Eye, Headphones, Lightbulb, ListChecks, Play, RotateCcw, Square, Wrench, PencilLine, Send } from 'lucide-react';
 import { CombinedResult, QuizPhase, QuizScenario, QuizSource, QUIZ_WEIGHTS, SourceStatus, explainQuestion, statusOf } from './quizEngine';
 
 interface QuizPanelProps {
@@ -33,6 +33,11 @@ interface QuizPanelProps {
   onView: (part: 1 | 2 | null) => void;
   lineChecked: string[];
   onLineCheck: (key: string, on: boolean) => void;
+  /** Part 1's own line check ticks */
+  planLineChecked: string[];
+  onPlanLineCheck: (key: string, on: boolean) => void;
+  /** Generic hints about the stage as it is right now (the two biggest problems) */
+  getHints: () => string[];
 }
 
 const PARTS: { id: 'plan' | 'fix' | 'explain'; label: string }[] = [
@@ -43,7 +48,7 @@ const PARTS: { id: 'plan' | 'fix' | 'explain'; label: string }[] = [
 
 const INTRO_PARTS = [
   {
-    n: 1, name: 'Plan it', text: 'Build the whole stage for this band: every source into the mixer, plus the PA and stage monitors. Nothing is checked until you submit.',
+    n: 1, name: 'Plan it', text: 'Build the whole stage for this band: every source into the mixer, plus the PA and stage monitors. Nothing is graded until you submit. Stuck? The Hint button points you the right way.',
     box: 'border-orange-500/30 bg-orange-500/[0.07]', badge: 'bg-orange-500 text-stone-950', title: 'text-orange-300',
   },
   {
@@ -152,12 +157,11 @@ const MissedList: React.FC<{ result: Combined }> = ({ result }) => {
       <ul className="space-y-1.5">
         {missed.map((i) => (
           <li key={i.id} className="text-[12.5px] leading-snug flex gap-2">
-            <span className={`mt-1 w-2 h-2 rounded-full shrink-0 ${i.credit === 0.5 ? 'bg-yellow-400' : 'bg-rose-400'}`} />
+            <span className={`mt-1 w-2 h-2 rounded-full shrink-0 ${i.credit > 0 ? 'bg-yellow-400' : 'bg-rose-400'}`} />
             <span className="text-stone-200">
               {i.missed}
-              {i.credit === 0.5 && (
-                <span className="text-yellow-300">{i.partial ? ' · half credit for getting one side' : ' · fixed on your second pass (half credit)'}</span>
-              )}
+              {i.credit === 0.5 && <span className="text-yellow-300"> · half credit for getting part of it</span>}
+              {i.credit === 0.75 && <span className="text-yellow-300"> · fixed on your second pass (75% credit)</span>}
             </span>
           </li>
         ))}
@@ -170,14 +174,15 @@ const MissedList: React.FC<{ result: Combined }> = ({ result }) => {
  * Part 2's line check, the way it's done at a real gig: go through every source in the show and make sure
  * its signal comes up on its own mixer channel. The student ticks each one; nothing here checks or hints.
  */
-const LineCheck: React.FC<{ scenario: QuizScenario; checked: string[]; onCheck: (key: string, on: boolean) => void }> = ({ scenario, checked, onCheck }) => (
+const LineCheck: React.FC<{ scenario: QuizScenario; checked: string[]; onCheck: (key: string, on: boolean) => void; part?: 1 | 2 }> = ({ scenario, checked, onCheck, part = 2 }) => (
   <div className="rounded-xl border border-sky-500/30 bg-sky-500/[0.06] p-3">
     <div className="flex items-center justify-between">
       <div className="text-[10px] font-black uppercase tracking-wider text-sky-300">Line check</div>
       <div className="text-[11px] text-stone-400">{scenario.sources.filter((s) => checked.includes(s.key)).length} of {scenario.sources.length}</div>
     </div>
     <p className="text-[11.5px] text-stone-300 leading-snug mt-1 mb-2">
-      Run soundcheck and solo each channel. Tick a source once you hear it coming through its own channel on the mixer. Don't leave a whole instrument out of the show.
+      {part === 1 ? 'When your stage is built, run soundcheck and solo each channel. ' : 'Run soundcheck and solo each channel. '}
+      Tick a source once you hear it coming through its own channel on the mixer. Don't leave a whole instrument out of the show.
     </p>
     <ul className="space-y-1">
       {scenario.sources.map((s) => (
@@ -197,17 +202,44 @@ const LineCheck: React.FC<{ scenario: QuizScenario; checked: string[]; onCheck: 
   </div>
 );
 
-/** After a first submit: keep working for half credit on what gets fixed, or see what was missed. */
+/** Generic hints on request: the two biggest problems right now, never which source or how to fix it. */
+const HintBox: React.FC<{ getHints: () => string[]; resetKey: string }> = ({ getHints, resetKey }) => {
+  const [hints, setHints] = useState<string[] | null>(null);
+  React.useEffect(() => setHints(null), [resetKey]);
+  return (
+    <div className="space-y-2">
+      <Btn id="btn-quiz-hint" tone="plain" onClick={() => setHints(getHints())}>
+        <Lightbulb className="w-4 h-4" /> {hints ? 'Update my hint' : 'Hint'}
+      </Btn>
+      {hints && (
+        <div id="quiz-hints" className="rounded-xl border border-yellow-500/30 bg-yellow-500/[0.07] p-3">
+          <div className="text-[10px] font-black uppercase tracking-wider text-yellow-300 mb-1">Hint</div>
+          <ul className="space-y-1.5">
+            {hints.map((h) => (
+              <li key={h} className="text-[12.5px] text-yellow-50 leading-snug flex gap-2">
+                <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-yellow-400 shrink-0" />
+                {h}
+              </li>
+            ))}
+          </ul>
+          <div className="text-[10.5px] text-stone-500 mt-1.5">Based on your stage right now. Fix something, then ask again.</div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/** After a first submit: keep working for 75% credit on what gets fixed, or see what was missed. */
 const Choice: React.FC<{ onRevise: () => void; onReveal: () => void; idRevise: string; idReveal: string }> = ({ onRevise, onReveal, idRevise, idReveal }) => (
   <div className="space-y-2">
     <Btn id={idRevise} onClick={onRevise}>
-      <RotateCcw className="w-4 h-4" /> Take another pass (half credit for fixes)
+      <RotateCcw className="w-4 h-4" /> Take another pass (75% credit for fixes)
     </Btn>
     <Btn id={idReveal} tone="plain" onClick={onReveal}>
       <Eye className="w-4 h-4" /> Show me what I missed
     </Btn>
     <div className="text-[11px] text-stone-500 leading-snug">
-      Another pass: go back to your setup and fix what you can. Anything you fix earns half credit, then you see what you missed.
+      Another pass: go back to your setup and fix what you can. Anything you fix earns 75% credit, then you see what you missed.
     </div>
   </div>
 );
@@ -225,7 +257,7 @@ export const QuizPanel: React.FC<QuizPanelProps> = (props) => {
   );
   const secondPassNote = (
     <div className="rounded-xl border border-yellow-500/30 bg-yellow-500/[0.07] p-3 text-[12.5px] text-yellow-100 leading-snug">
-      <b>Second pass.</b> Fix what you can, then submit again. Anything you fix now earns half credit.
+      <b>Second pass.</b> Fix what you can, then submit again. Anything you fix now earns 75% credit.
     </div>
   );
 
@@ -241,7 +273,7 @@ export const QuizPanel: React.FC<QuizPanelProps> = (props) => {
           </div>
           <div>
             <div className="text-sm font-extrabold">Quiz</div>
-            <div className="text-[11px] text-stone-400">Live stage · no hints until you submit</div>
+            <div className="text-[11px] text-stone-400">Live stage · hints on request</div>
           </div>
         </div>
         <div className="flex gap-1 mt-2.5">
@@ -285,7 +317,9 @@ export const QuizPanel: React.FC<QuizPanelProps> = (props) => {
                 Build the whole setup for this band, including the PA and stage monitors. You can soundcheck any time.
               </div>
             )}
+            <LineCheck scenario={scenario} checked={props.planLineChecked} onCheck={props.onPlanLineCheck} part={1} />
             {soundcheck}
+            <HintBox getHints={props.getHints} resetKey={phase} />
             <Btn id="btn-quiz-submit-plan" onClick={props.onSubmitPlan}>
               <Send className="w-4 h-4" /> {phase === 'plan' ? 'Submit Part 1' : 'Submit my second pass'}
             </Btn>
@@ -323,6 +357,7 @@ export const QuizPanel: React.FC<QuizPanelProps> = (props) => {
             )}
             <LineCheck scenario={scenario} checked={props.lineChecked} onCheck={props.onLineCheck} />
             {soundcheck}
+            <HintBox getHints={props.getHints} resetKey={phase} />
             <Btn id="btn-quiz-submit-fix" onClick={props.onSubmitFix}>
               <Send className="w-4 h-4" /> {phase === 'fix' ? 'Submit Part 2' : 'Submit my second pass'}
             </Btn>
@@ -340,8 +375,8 @@ export const QuizPanel: React.FC<QuizPanelProps> = (props) => {
             <div className="text-[13px] text-stone-300 flex items-center justify-between">
               <span>
                 Problems fixed: {fix.items.filter((i) => i.id !== 'rest' && i.credit === 1).length} of {fix.items.filter((i) => i.id !== 'rest').length}
-                {fix.items.some((i) => i.id !== 'rest' && i.credit === 0.5 && !i.partial) && (
-                  <span className="text-yellow-300"> (+{fix.items.filter((i) => i.id !== 'rest' && i.credit === 0.5 && !i.partial).length} on the second pass)</span>
+                {fix.items.some((i) => i.id !== 'rest' && i.credit === 0.75) && (
+                  <span className="text-yellow-300"> (+{fix.items.filter((i) => i.id !== 'rest' && i.credit === 0.75).length} on the second pass)</span>
                 )}
                 {fix.items.some((i) => i.id !== 'rest' && i.partial) && (
                   <span className="text-yellow-300"> ({fix.items.filter((i) => i.id !== 'rest' && i.partial).length} half fixed)</span>

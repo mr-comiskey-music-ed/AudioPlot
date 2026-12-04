@@ -221,7 +221,7 @@ export function downloadBatchCsv(entries: BatchEntry[], quizPart3: Map<number, n
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const hasQuiz = entries.some((e) => e.quiz);
-  const quizHeader = hasQuiz ? ['Quiz Part 1 %', 'Quiz Part 2 %', 'Quiz Part 3 % (teacher)', 'Quiz Total %', 'Quiz Why', 'Quiz Fix Explained', 'Quiz Started', 'Quiz Finished', 'Quiz Minutes'] : [];
+  const quizHeader = hasQuiz ? ['Quiz Part 1 %', 'Quiz Part 2 %', 'Quiz Part 3 % (teacher)', 'Quiz Total %', 'Quiz Why', 'Quiz Fix Explained', 'Quiz Started', 'Quiz Finished', 'Quiz Minutes', 'Quiz Incomplete'] : [];
   const header = ['Student', 'Period', 'Challenge', 'Mode', 'Learn Done', 'Score', 'Max Score', 'Percent', 'Letter', 'Issues', ...categoryNames, ...quizHeader];
   const rows = entries.map((e) => {
     const cats = Object.values(e.evaluation.categories);
@@ -243,7 +243,7 @@ export function downloadBatchCsv(entries: BatchEntry[], quizPart3: Map<number, n
       ...(hasQuiz
         ? e.quiz
           ? [
-              e.quiz.planC.percentage,
+              e.quiz.incomplete.includes('Part 1') ? '' : e.quiz.planC.percentage,
               e.quiz.fixC?.percentage ?? '',
               quizPart3.get(e.id) ?? '',
               quizTotal(e.quiz, quizPart3.get(e.id)) ?? '',
@@ -252,8 +252,9 @@ export function downloadBatchCsv(entries: BatchEntry[], quizPart3: Map<number, n
               formatQuizTime(e.quiz.startedAt),
               formatQuizTime(e.quiz.finishedAt),
               quizMinutes(e.quiz) ?? '',
+              e.quiz.incomplete.join(' / '),
             ]
-          : ['', '', '', '', '', '', '', '', '']
+          : ['', '', '', '', '', '', '', '', '', '']
         : []),
     ].map(esc).join(',');
   });

@@ -193,10 +193,13 @@ challenges can reach 100%. Setups of 4+ score as before.
   gear catalog: Voice, Keyboard, Acoustic Piano, Hi-Hats...), so they match what students drag in.
 - Random gigs are versioned (`QUIZ_VERSION`, saved in the code as `v`); never change a version's
   draw, so old codes rebuild the same gig. v1 = first draw. v2 = Voice in at least 75% (about 88%).
-  v3 (current) = the DJ Rig is out of the quiz (non-standard), and a Laptop / Phone playing backing
+  v3 = the DJ Rig is out of the quiz (non-standard), and a Laptop / Phone playing backing
   tracks joins about 1 gig in 4 (connected only by Stereo Breakout into a Stereo DI or two mono DIs).
+  v4 (current, Dec 2026, made easier after the first class) = 3 or 4 sources (was 4-5), no Laptop / Phone or
+  DJ Rig, Part 2 has 2-3 faults with one mixer fault at most and none of the silent ones (gain at zero,
+  panned hard, 48V off; `SILENT_FAULTS`). `QuizScenario.version` carries the draw so later parts follow it.
   v1/v2 codes with a DJ Rig still grade; their gigs read "A band and a DJ" or "DJ set with live players".
-- `school-dance` is Laptop / Phone + kit from v3 on (it was DJ Rig + kit before; `before3`).
+- `school-dance` is singer + kit from v4 on (Laptop / Phone + kit in v3 = `before4`; DJ Rig + kit in v1-2 = `before3`).
 - Live stage only. Three parts: Plan it (build from scratch), Fix it (the same band set up
   by "someone else" with 3-4 seeded faults), Explain it (two written answers). Weights
   50 / 30 / 20; Part 3 is scored by the teacher in the batch view.
@@ -211,6 +214,15 @@ challenges can reach 100%. Setups of 4+ score as before.
 - Stage size: Part 1 is the Standard stage; Part 2 and after are the Large stage (`quizStageFor`,
   `loadQuizPlot(plot, size)`; batch review shows Part 2 on Large). The PA-zone check in
   `liveOutputsOf` counts a plot that fits EITHER size, so old Standard Part 2 plots still grade.
+- Hints on request (Hint button in Part 1 and Part 2, `planHints` / `fixHints`): the two biggest problems as
+  generic one-liners ("Your mic types aren't ideal...", "Any instrument that can be plugged in should use a
+  DI"), free, never about PA or monitors (the submit reminder covers those). Part 1 also has a Line check
+  (own ticks, not graded, kept as `l1`; unticked ones get a reminder at submit).
+- Scoring: each part (1, 2, 3) is lifted to a 50% floor (`QUIZ_FLOOR`; `CombinedResult.rawPercentage` keeps
+  the raw score, the batch view shows "raw N%"). A part that was never submitted or is empty is
+  "Incomplete" on the grade report: no floor, no total (`QuizGrade.incomplete`, CSV column). Second-pass
+  fixes earn 75%; a Part 1 "Cabled to the snake" with the right gear patched but not carrying signal earns half.
+  Scoring changes apply to every version's codes (grades are recomputed).
 - No coaching while it runs (`QuietChecksContext`): no "!" badges, no mixer chain warnings,
   no signal-path HUD, and refused cables say only "That connection isn't possible."
 - Part 1 checklist per source (`evaluatePlan`): right input (mic / DI / direct), cabled to

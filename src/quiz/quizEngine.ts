@@ -1259,6 +1259,7 @@ export interface QuizRecord {
   p2r?: Record<string, unknown>; // Part 2 after "another pass"
   st?: number; // when Part 1 started (ms since 1970)
   fn?: number; // when the quiz was finished (ms since 1970)
+  l1?: string[]; // Part 1 line check: sources the student ticked as heard on the mixer (not graded)
   lc?: string[]; // Part 2 line check: sources the student ticked as heard on the mixer (not graded)
   w1?: string; // Part 3: why this mic / DI
   w2?: string; // Part 3: one fix explained

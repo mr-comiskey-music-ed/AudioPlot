@@ -2,7 +2,7 @@ import { RubricEvaluation, StudioProjectState } from '../types';
 import { unpackProject } from '../services/submissionCodec';
 import { DEFAULT_MASTER_BUS } from '../hooks/useUndoRedo';
 import {
-  CombinedResult, PlanResult, QuizPlot, QuizRecord, QuizScenario, QuizSource, QUIZ_WEIGHTS, SOURCE_LABELS,
+  CombinedResult, PlanResult, QuizPlot, QuizRecord, QuizScenario, QuizSource, QUIZ_FLOOR, QUIZ_WEIGHTS, SOURCE_LABELS,
   buildFixScenario, combineAttempts, evaluateFix, evaluatePlan, explainQuestion, explainSource, fixItems, planItems,
   scenarioFromRecord, FIX_QUESTION,
 } from './quizEngine';
@@ -12,7 +12,7 @@ export interface QuizGrade {
   scenario: QuizScenario;
   /** First Part 1 attempt (channels, which sources were found) */
   plan: PlanResult;
-  /** Part 1 and Part 2 scores: first try in full, second-pass fixes at half */
+  /** Part 1 and Part 2 scores: first try in full, second-pass fixes at 75%, each part at least QUIZ_FLOOR */
   planC: CombinedResult;
   fixC: CombinedResult | null;
   /** When the student started Part 1 and finished the quiz (ms), if known */
@@ -26,6 +26,8 @@ export interface QuizGrade {
   why: string;
   fixNote: string;
   finished: boolean;
+  /** Parts that were never submitted (or left empty): shown as incomplete, with no floor and no total */
+  incomplete: Array<'Part 1' | 'Part 2' | 'Part 3'>;
   /** Parts 1 and 2 as points out of their 80 */
   autoPoints: number;
   part1Plot: QuizPlot;
@@ -49,7 +51,8 @@ export function gradeQuiz(project: StudioProjectState): QuizGrade | null {
   const part2Plot = rec.p2 ? toPlot(unpackProject(rec.p2 as Record<string, any>)) : null;
   const plan = evaluatePlan(part1Plot, scenario);
   const planRev = rec.p1r ? evaluatePlan(toPlot(unpackProject(rec.p1r as Record<string, any>)), scenario) : null;
-  const planC = combineAttempts(planItems(plan), planRev && planItems(planRev));
+  const part1Done = rec.ph !== 'intro' && rec.ph !== 'plan' && part1Plot.placedGear.length > 0;
+  const planC = combineAttempts(planItems(plan), planRev && planItems(planRev), part1Done);
   const errors = buildFixScenario(scenario).errors;
   const fixC = part2Plot
     ? combineAttempts(
@@ -58,7 +61,14 @@ export function gradeQuiz(project: StudioProjectState): QuizGrade | null {
       )
     : null;
   const explainAbout = explainSource(scenario);
-  const autoPoints = Math.round(((planC.percentage * QUIZ_WEIGHTS.plan) + ((fixC?.percentage ?? 0) * QUIZ_WEIGHTS.fix)) / 100);
+  const finished = rec.ph === 'done';
+  const incomplete: QuizGrade['incomplete'] = [];
+  if (!part1Done) incomplete.push('Part 1');
+  if (!fixC) incomplete.push('Part 2');
+  if (!(finished && ((rec.w1 ?? '').trim() || (rec.w2 ?? '').trim()))) incomplete.push('Part 3');
+  const autoPoints = Math.round(
+    ((part1Done ? planC.percentage : 0) * QUIZ_WEIGHTS.plan + (fixC?.percentage ?? 0) * QUIZ_WEIGHTS.fix) / 100
+  );
   return {
     scenario, plan, planC, fixC, explainAbout,
     lineChecked: rec.lc ?? [],
@@ -68,17 +78,21 @@ export function gradeQuiz(project: StudioProjectState): QuizGrade | null {
     fixQuestion: FIX_QUESTION,
     why: rec.w1 ?? '',
     fixNote: rec.w2 ?? '',
-    finished: rec.ph === 'done',
+    finished,
+    incomplete,
     autoPoints,
     part1Plot,
     part2Plot,
   };
 }
 
-/** Final percentage once the teacher has scored Part 3 (0-100), or null until then. */
+/**
+ * Final percentage once the teacher has scored Part 3 (0-100, lifted to the floor), or null until then.
+ * Also null when any part is incomplete: the report shows "Incomplete" instead of a grade.
+ */
 export function quizTotal(g: QuizGrade, part3?: number | null): number | null {
-  if (part3 == null || Number.isNaN(part3)) return null;
-  return Math.round(g.autoPoints + (Math.max(0, Math.min(100, part3)) * QUIZ_WEIGHTS.explain) / 100);
+  if (g.incomplete.length || part3 == null || Number.isNaN(part3)) return null;
+  return Math.round(g.autoPoints + (Math.max(QUIZ_FLOOR, Math.min(100, part3)) * QUIZ_WEIGHTS.explain) / 100);
 }
 
 /** Stand-in rubric so quiz codes sort, average and export alongside the other tasks: Parts 1-2 as a percentage of their 80 points. */
@@ -90,7 +104,7 @@ export function quizEvaluation(g: QuizGrade): RubricEvaluation {
     maxTotalScore: max,
     percentage: pct,
     gradeLetter: pct >= 90 ? 'A' : pct >= 80 ? 'B' : pct >= 70 ? 'C' : pct >= 60 ? 'D' : 'F',
-    gradePhrase: '',
+    gradePhrase: g.incomplete.length ? `Incomplete (${g.incomplete.join(', ')})` : '',
     categories: {} as RubricEvaluation['categories'],
     criticalIssues: [],
     suggestions: [],

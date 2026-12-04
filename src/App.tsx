@@ -48,7 +48,7 @@ import { getGearBoxDimensions } from './components/canvas/canvasMath';
 import { hasLiveOutputs } from './components/canvas/monitorChain';
 import { packProject, unpackProject } from './services/submissionCodec';
 import {
-  QuizRecord, QuizPlot, buildFixScenario, evaluateFix, evaluatePlan, explainSource, newQuizSeed, readQuizLink, scenarioFromRecord,
+  QuizRecord, QuizPlot, buildFixScenario, evaluateFix, evaluatePlan, explainSource, fixHints, planHints, newQuizSeed, readQuizLink, scenarioFromRecord,
   combineAttempts, fixItems, liveOutputsOf, planItems, QUIZ_VERSION,
 } from './quiz/quizEngine';
 import { QuizPanel } from './quiz/QuizPanel';
@@ -1186,7 +1186,7 @@ export default function App() {
     if (!quizRec?.p1 || !quizScenario) return null;
     const first = planItems(evaluatePlan(unpackPlot(quizRec.p1), quizScenario));
     const second = quizRec.p1r ? planItems(evaluatePlan(unpackPlot(quizRec.p1r), quizScenario)) : null;
-    return combineAttempts(first, second);
+    return combineAttempts(first, second, unpackPlot(quizRec.p1).placedGear.length > 0); // an empty stage gets no floor
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quizRec?.p1, quizRec?.p1r, quizScenario]);
   const quizFixResult = useMemo(() => {
@@ -1209,10 +1209,12 @@ export default function App() {
     const second = quizRec?.ph === 'plan_revise';
     // Easy to forget on a live stage: remind (not required) before submitting without a PA or monitors
     const outs = liveOutputsOf(quizPlotNow());
+    const unchecked = quizScenario ? quizScenario.sources.filter((s) => !(quizRec?.l1 ?? []).includes(s.key)).map((s) => s.label) : [];
+    const lineReminder = !second && unchecked.length ? `You haven't line-checked: ${unchecked.join(', ')}.\n\n` : '';
     const forgot = [!outs.pa && 'PA speakers (MAIN L/R)', !outs.monitors && 'stage monitors (MON 1/2)'].filter(Boolean);
     const reminder = forgot.length ? `Heads up: your stage has no ${forgot.join(' and no ')} set up. The audience and the band need to hear the show.\n\n` : '';
     const ask = second ? 'Submit your second pass?' : 'Submit Part 1? Your plot is checked and you get your score.';
-    if (!window.confirm(reminder + ask)) return;
+    if (!window.confirm(lineReminder + reminder + ask)) return;
     stopAudio();
     updateQuiz(second ? { ph: 'plan_final', p1r: packPlot(quizPlotNow()) } : { ph: 'plan_done', p1: packPlot(quizPlotNow()) });
   };
@@ -1429,6 +1431,15 @@ export default function App() {
             onRevealPlan={() => updateQuiz({ ph: 'plan_final' })}
             onReviseFix={handleQuizReviseFix}
             onRevealFix={() => updateQuiz({ ph: 'fix_final' })}
+            planLineChecked={quizRec.l1 ?? []}
+            onPlanLineCheck={(key, on) =>
+              updateQuiz({ l1: on ? [...new Set([...(quizRec.l1 ?? []), key])] : (quizRec.l1 ?? []).filter((k) => k !== key) })
+            }
+            getHints={() => {
+              if (!quizScenario) return [];
+              const now = quizPlotNow();
+              return quizRec.ph.startsWith('fix') && quizFix ? fixHints(now, quizScenario, quizFix.errors) : planHints(now, quizScenario);
+            }}
             lineChecked={quizRec.lc ?? []}
             onLineCheck={(key, on) =>
               updateQuiz({ lc: on ? [...new Set([...(quizRec.lc ?? []), key])] : (quizRec.lc ?? []).filter((k) => k !== key) })
