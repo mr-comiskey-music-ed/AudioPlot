@@ -99,6 +99,8 @@ export interface QuizTemplate {
   units: UnitKind[];
   /** What this template was in codes made before version 3 (the DJ Rig left the quiz then). */
   before3?: { blurb: string; units: UnitKind[] };
+  /** What this template was in version 3 codes (the Laptop / Phone left the quiz in version 4). */
+  before4?: { blurb: string; units: UnitKind[] };
 }
 
 /** Named gigs, chosen by the teacher with /quiz?t=<id>. Never rename an id. */
@@ -110,14 +112,17 @@ export const QUIZ_TEMPLATES: QuizTemplate[] = [
   {
     id: 'school-dance',
     title: 'School dance',
-    blurb: 'A live drummer plays along with tracks from a laptop.',
-    units: ['laptop', 'kit'],
+    blurb: 'A singer and a live drummer at the gym.',
+    units: ['vocal', 'kit'],
     before3: { blurb: 'A DJ with a live drummer playing along.', units: ['dj_rig', 'kit'] },
+    before4: { blurb: 'A live drummer plays along with tracks from a laptop.', units: ['laptop', 'kit'] },
   },
 ];
 
 export interface QuizScenario {
   seed: number;
+  /** Which draw built this gig (see QUIZ_VERSION). Later parts, like the Part 2 faults, change with it too. */
+  version: number;
   template?: string;
   title: string;
   blurb: string;
@@ -136,19 +141,20 @@ const units = (u: UnitKind) => (u === 'kit' ? 3 : 1);
 export function buildScenario(seed: number, templateId?: string | null, version: number = QUIZ_VERSION): QuizScenario {
   const tpl = templateId ? QUIZ_TEMPLATES.find((t) => t.id === templateId) : undefined;
   if (tpl) {
-    const t = version < 3 && tpl.before3 ? { ...tpl, ...tpl.before3 } : tpl;
-    return { seed, template: tpl.id, title: t.title, blurb: t.blurb, units: t.units, sources: expand(t.units) };
+    const t = version < 3 && tpl.before3 ? { ...tpl, ...tpl.before3 } : version < 4 && tpl.before4 ? { ...tpl, ...tpl.before4 } : tpl;
+    return { seed, version, template: tpl.id, title: t.title, blurb: t.blurb, units: t.units, sources: expand(t.units) };
   }
   const rng = makeRng(seed);
-  const target = rng.next() < 0.5 ? 4 : 5;
+  // Version 4 is a smaller band: 3 or 4 sources (it was 4 or 5)
+  const target = version >= 4 ? (rng.next() < 0.5 ? 3 : 4) : rng.next() < 0.5 ? 4 : 5;
   const picked: UnitKind[] = [];
   let count = 0;
   if (version >= 2 && rng.next() < 0.75) {
     picked.push('vocal');
     count = 1;
   }
-  // Version 3: no DJ Rig; a Laptop / Phone (backing tracks) joins 1 gig in 4
-  if (version >= 3 && rng.next() < 0.25) {
+  // Version 3: no DJ Rig; a Laptop / Phone (backing tracks) joins 1 gig in 4. Version 4 drops it too (too tricky for the quiz).
+  if (version === 3 && rng.next() < 0.25) {
     picked.push('laptop');
     count += 1;
   }
@@ -160,11 +166,15 @@ export function buildScenario(seed: number, templateId?: string | null, version:
     if (count === target) break;
   }
   const order = LIST_ORDER.filter((u) => picked.includes(u));
-  return { seed, ...frameGig(order, count), units: order, sources: expand(order) };
+  return { seed, version, ...frameGig(order, count), units: order, sources: expand(order) };
 }
 
-/** 1 = first draw; 2 = Voice in 75%+; 3 = no DJ Rig, Laptop / Phone in 25%. */
-export const QUIZ_VERSION = 3;
+/**
+ * 1 = first draw; 2 = Voice in 75%+; 3 = no DJ Rig, Laptop / Phone in 25%.
+ * 4 = easier: 3-4 sources, no Laptop / Phone or DJ Rig, school-dance is a singer + kit, and Part 2 has 2-3
+ * faults with no silent mixer ones (gain at zero, panned hard, 48V off).
+ */
+export const QUIZ_VERSION = 4;
 
 /**
  * Title and one-line setup for a drawn gig. A DJ only performs *with* live players in a few styles
@@ -331,6 +341,8 @@ export interface SourceResult {
   checks: Partial<Record<CheckId, boolean>>;
   passed: boolean;
   channels: number[];
+  /** Right gear, patched to the snake, but the signal still doesn't get all the way there: half credit on "cabled" */
+  cablePart?: boolean;
 }
 
 export interface PlanResult {
@@ -411,7 +423,8 @@ function evalSource(p: QuizPlot, s: QuizSource, inst: PlacedGear | undefined): S
   }
   checks.channel = chans.length >= 1 && chans.length <= MAX_CHANNELS[s.key];
   const passed = Object.values(checks).every(Boolean);
-  return { ...base, found: true, checks, passed, channels: chans };
+  const cablePart = !checks.cable && !!checks.input && chans.length > 0;
+  return { ...base, found: true, checks, passed, channels: chans, cablePart };
 }
 
 /** Part 1 checklist on any plot (also used to check Part 2 fixes). */
@@ -455,16 +468,23 @@ export interface ScoredItem {
   missed: string;
   source?: SourceKind;
   ok: boolean;
-  /** Not fixed all the way but half there (one side of a stereo source): earns half credit on the first try */
+  /** Not fixed all the way but half there (one side of a stereo source, or right gear only partly cabled): earns half credit on the first try */
   part?: boolean;
 }
 
-export type Credit = 0 | 0.5 | 1;
+export type Credit = 0 | 0.5 | 0.75 | 1;
+/** A part never scores below this (a submitted part, not an empty or missing one). */
+export const QUIZ_FLOOR = 50;
+/** Credit for something fixed on the second pass. */
+export const SECOND_PASS_CREDIT = 0.75;
 export interface CombinedResult {
   items: Array<ScoredItem & { credit: Credit; partial?: boolean }>;
   earned: number;
   possible: number;
+  /** What students and teachers see: the raw score, lifted to QUIZ_FLOOR if it was lower */
   percentage: number;
+  /** The score before the floor */
+  rawPercentage: number;
   revised: boolean;
 }
 
@@ -486,6 +506,7 @@ export function planItems(r: PlanResult): ScoredItem[] {
         missed: s.found ? `${s.label}: ${MISSED_CHECK[id]}` : `${s.label}: not on the stage`,
         source: s.key,
         ok,
+        part: id === 'cable' && !ok && !!s.cablePart ? true : undefined,
       })
     );
   });
@@ -512,17 +533,21 @@ export function fixItems(r: FixResult): ScoredItem[] {
   ];
 }
 
-/** First try counts in full; anything fixed on the second pass earns half. */
-export function combineAttempts(first: ScoredItem[], second?: ScoredItem[] | null): CombinedResult {
+/**
+ * First try counts in full; anything fixed on the second pass earns 75%; a first try that got halfway earns half.
+ * The part's percentage never drops below QUIZ_FLOOR (pass `floor = false` for a part with nothing on it).
+ */
+export function combineAttempts(first: ScoredItem[], second?: ScoredItem[] | null, floor = true): CombinedResult {
   const items = first.map((it) => {
     const later = second?.find((x) => x.id === it.id);
-    // Full on the first try; a second pass that finishes it, or a first try that got halfway, earns half
+    // Full on the first try; a second pass that finishes it earns 75%; a first try that got halfway earns half
     const half = !it.ok && !later?.ok && !!(it.part || later?.part);
-    const credit: Credit = it.ok ? 1 : later?.ok || half ? 0.5 : 0;
+    const credit: Credit = it.ok ? 1 : later?.ok ? SECOND_PASS_CREDIT : half ? 0.5 : 0;
     return { ...it, ok: it.ok || !!later?.ok, credit, partial: half };
   });
   const earned = items.reduce((n, i) => n + i.credit, 0);
-  return { items, earned, possible: items.length, percentage: items.length ? Math.round((earned / items.length) * 100) : 0, revised: !!second };
+  const raw = items.length ? Math.round((earned / items.length) * 100) : 0;
+  return { items, earned, possible: items.length, percentage: floor ? Math.max(QUIZ_FLOOR, raw) : raw, rawPercentage: raw, revised: !!second };
 }
 
 export type SourceStatus = 'pass' | 'partial' | 'missed';
@@ -767,6 +792,9 @@ export type ErrorKind =
 /** Faults that live on the mixer. Part 2 uses one (or two of four), never the majority; the rest are on the plot. */
 export const MIXER_FAULTS: ErrorKind[] = ['muted', 'solo_other', 'gain_zero', 'fader_down', 'phantom_off', 'pan_hard', 'main_down', 'dj_gain_high'];
 
+/** Mixer faults you can't see on the mixer without listening channel by channel: left out of version 4. */
+const SILENT_FAULTS: ErrorKind[] = ['gain_zero', 'pan_hard', 'phantom_off', 'dj_gain_high'];
+
 export interface InjectedError {
   kind: ErrorKind;
   source?: SourceKind; // missing for the whole-mix errors
@@ -966,12 +994,14 @@ export interface FixScenario {
   errors: InjectedError[];
 }
 
-/** Part 2: same band, set up by "someone else", with 3 or 4 problems. Seeded, so it rebuilds exactly. */
+/** Part 2: same band, set up by "someone else", with 3 or 4 problems (2 or 3 from version 4). Seeded, so it rebuilds exactly. */
 export function buildFixScenario(scenario: QuizScenario): FixScenario {
   const working = buildWorkingSetup(scenario);
   const rng = makeRng((scenario.seed ^ 0x2c1b3c6d) >>> 0);
-  const want = rng.next() < 0.5 ? 3 : 4;
-  const pool = rng.shuffle(candidates(working, scenario));
+  // Version 4 is easier: 2 or 3 faults, one on the mixer at most, and none of the silent ones
+  const easy = scenario.version >= 4;
+  const want = easy ? (rng.next() < 0.5 ? 2 : 3) : rng.next() < 0.5 ? 3 : 4;
+  const pool = rng.shuffle(candidates(working, scenario).filter((e) => !easy || !SILENT_FAULTS.includes(e.kind)));
   const errors: InjectedError[] = [];
   const usedSources = new Set<string>();
   const isMixer = (e: InjectedError) => MIXER_FAULTS.includes(e.kind);
@@ -987,7 +1017,7 @@ export function buildFixScenario(scenario: QuizScenario): FixScenario {
     return true;
   };
   // Mostly plot problems (the app's main job): one on the mixer, or two when there are four
-  const mixerWant = want === 4 && rng.next() < 0.5 ? 2 : 1;
+  const mixerWant = easy ? 1 : want === 4 && rng.next() < 0.5 ? 2 : 1;
   for (const e of pool.filter(isMixer)) {
     if (errors.length >= mixerWant) break;
     take(e);
@@ -1106,6 +1136,88 @@ export function evaluateFix(p: QuizPlot, scenario: QuizScenario, errors: Injecte
   const earned = results.filter((r) => r.fixed).length + results.filter((r) => r.partial).length * 0.5 + (restOk ? 1 : 0);
   const possible = results.length + 1;
   return { errors: results, restOk, earned, possible, percentage: Math.round((earned / possible) * 100) };
+}
+
+// ---------- Hints (generic, on request) ----------
+
+type HintKey =
+  | 'not_on_stage' | 'no_pickup' | 'mic_choice' | 'plug_in' | 'electric_amp' | 'cable' | 'phantom' | 'channel' | 'extra'
+  | 'unpatched' | 'no_mic' | 'unplugged' | 'mixer' | 'broke';
+
+/** Order used to break ties: problems on the stage first, then the mixer. Never about PA or monitors (the submit reminder covers those). */
+const HINT_ORDER: HintKey[] = [
+  'not_on_stage', 'no_pickup', 'no_mic', 'mic_choice', 'plug_in', 'electric_amp', 'unplugged', 'cable', 'unpatched', 'phantom', 'channel', 'extra', 'mixer', 'broke',
+];
+
+const HINT_TEXT: Record<HintKey, string> = {
+  not_on_stage: "Something in the lineup isn't on the stage yet.",
+  no_pickup: "Some of your sources don't have anything picking up their sound yet.",
+  mic_choice: "Your mic types aren't ideal for your sound sources.",
+  plug_in: 'Any instrument that can be plugged in should use a DI.',
+  electric_amp: "An electric guitar's sound is made by its amp. Think about where the mic belongs.",
+  cable: "Some of your audio isn't getting to the snake.",
+  phantom: 'Check your 48V: it should be on only for the gear that needs it.',
+  channel: 'Every source should have its own channel, with no doubling up.',
+  extra: "A channel is patched to something that isn't part of the band.",
+  unpatched: "One of your sources isn't making it to its own mixer channel.",
+  no_mic: "Something that needs a mic doesn't have one.",
+  unplugged: 'A cable running from an instrument has come loose.',
+  mixer: "A setting on the mixer is keeping a source from being heard.",
+  broke: 'Something that was working got broken while you were fixing. Check what you changed.',
+};
+
+/** The two most common problems, as generic one-line hints (never which source, unless only one is affected by a cable). */
+function topHints(found: Map<HintKey, string[]>): string[] {
+  const ranked = [...found.entries()].sort(
+    (a, b) => b[1].length - a[1].length || HINT_ORDER.indexOf(a[0]) - HINT_ORDER.indexOf(b[0])
+  );
+  const out = ranked.slice(0, 2).map(([k, labels]) => (k === 'cable' && labels.length === 1 ? `Your ${labels[0]} audio isn't getting to the snake.` : HINT_TEXT[k]));
+  return out.length ? out : ['Nothing obvious stands out. Go source by source and trace each one from the instrument all the way to the snake.'];
+}
+
+/** Part 1: hints from the plot as it is right now. */
+export function planHints(p: QuizPlot, scenario: QuizScenario): string[] {
+  const found = new Map<HintKey, string[]>();
+  const add = (k: HintKey, label: string) => found.set(k, [...(found.get(k) ?? []), label]);
+  const matched = matchInstruments(p, scenario.sources);
+  scenario.sources.forEach((s) => {
+    const inst = matched.get(s.key);
+    if (!inst) return add('not_on_stage', s.label);
+    const caps = capturesOf(p, inst);
+    if (!caps.length) return add('no_pickup', s.label);
+    const r = evalSource(p, s, inst);
+    if (!r.checks.input) {
+      const wrongWay = caps.some((c) => !captureOk(s.key, inst, c) && (c.onInstrument || c.kind === 'direct'));
+      add(wrongWay ? (s.key === 'electric_guitar' ? 'electric_amp' : 'plug_in') : 'mic_choice', s.label);
+    }
+    if (!r.checks.cable) add('cable', s.label);
+    else if (!r.checks.phantom) add('phantom', s.label);
+    if (!r.checks.channel && r.channels.length > 0) add('channel', s.label);
+  });
+  if (!evaluatePlan(p, scenario).extraChannelsOk) add('extra', 'band');
+  return topHints(found);
+}
+
+/** Part 2: hints from what is still wrong in the plot right now. */
+export function fixHints(p: QuizPlot, scenario: QuizScenario, errors: InjectedError[]): string[] {
+  const found = new Map<HintKey, string[]>();
+  const add = (k: HintKey, label: string) => found.set(k, [...(found.get(k) ?? []), label]);
+  const r = evaluateFix(p, scenario, errors);
+  r.errors
+    .filter((e) => !e.fixed)
+    .forEach((e) => {
+      const label = e.source ? SOURCE_LABELS[e.source] : 'stage';
+      if (e.kind === 'unpatched') add('unpatched', label);
+      else if (e.kind === 'wrong_mic') add('mic_choice', label);
+      else if (e.kind === 'no_mic') add('no_mic', label);
+      else if (e.kind === 'mic_on_instrument') add(e.source === 'electric_guitar' ? 'electric_amp' : 'plug_in', label);
+      else if (e.kind === 'missing_di' || e.kind === 'wrong_di') add('plug_in', label);
+      else if (e.kind === 'unplugged') add('unplugged', label);
+      else if (MIXER_FAULTS.includes(e.kind)) add('mixer', label);
+      // PA and monitor faults get no hint
+    });
+  if (!r.restOk) add('broke', 'stage');
+  return topHints(found);
 }
 
 // ---------- Part 3 ----------
