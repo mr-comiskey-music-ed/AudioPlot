@@ -475,6 +475,8 @@ export interface ScoredItem {
 export type Credit = 0 | 0.5 | 0.75 | 1;
 /** A part never scores below this (a submitted part, not an empty or missing one). */
 export const QUIZ_FLOOR = 50;
+/** Percentage points a part loses when the student used the Hint button in it. */
+export const HINT_COST = 5;
 /** Credit for something fixed on the second pass. */
 export const SECOND_PASS_CREDIT = 0.75;
 export interface CombinedResult {
@@ -483,8 +485,10 @@ export interface CombinedResult {
   possible: number;
   /** What students and teachers see: the raw score, lifted to QUIZ_FLOOR if it was lower */
   percentage: number;
-  /** The score before the floor */
+  /** The score before the hint cost and the floor */
   rawPercentage: number;
+  /** Points taken off for using the Hint button in this part (0 if none) */
+  hintCost: number;
   revised: boolean;
 }
 
@@ -535,9 +539,10 @@ export function fixItems(r: FixResult): ScoredItem[] {
 
 /**
  * First try counts in full; anything fixed on the second pass earns 75%; a first try that got halfway earns half.
- * The part's percentage never drops below QUIZ_FLOOR (pass `floor = false` for a part with nothing on it).
+ * Using the Hint button in a part (`hinted`) costs HINT_COST points, taken before the floor, so the part
+ * never drops below QUIZ_FLOOR (pass `floor = false` for a part with nothing on it).
  */
-export function combineAttempts(first: ScoredItem[], second?: ScoredItem[] | null, floor = true): CombinedResult {
+export function combineAttempts(first: ScoredItem[], second?: ScoredItem[] | null, floor = true, hinted = false): CombinedResult {
   const items = first.map((it) => {
     const later = second?.find((x) => x.id === it.id);
     // Full on the first try; a second pass that finishes it earns 75%; a first try that got halfway earns half
@@ -547,7 +552,9 @@ export function combineAttempts(first: ScoredItem[], second?: ScoredItem[] | nul
   });
   const earned = items.reduce((n, i) => n + i.credit, 0);
   const raw = items.length ? Math.round((earned / items.length) * 100) : 0;
-  return { items, earned, possible: items.length, percentage: floor ? Math.max(QUIZ_FLOOR, raw) : raw, rawPercentage: raw, revised: !!second };
+  const hintCost = hinted ? HINT_COST : 0;
+  const after = Math.max(0, raw - hintCost);
+  return { items, earned, possible: items.length, percentage: floor ? Math.max(QUIZ_FLOOR, after) : after, rawPercentage: raw, hintCost, revised: !!second };
 }
 
 export type SourceStatus = 'pass' | 'partial' | 'missed';
@@ -1259,6 +1266,8 @@ export interface QuizRecord {
   p2r?: Record<string, unknown>; // Part 2 after "another pass"
   st?: number; // when Part 1 started (ms since 1970)
   fn?: number; // when the quiz was finished (ms since 1970)
+  h1?: boolean; // used the Hint button in Part 1 (costs HINT_COST points off Part 1)
+  h2?: boolean; // used the Hint button in Part 2
   l1?: string[]; // Part 1 line check: sources the student ticked as heard on the mixer (not graded)
   lc?: string[]; // Part 2 line check: sources the student ticked as heard on the mixer (not graded)
   w1?: string; // Part 3: why this mic / DI

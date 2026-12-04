@@ -93,7 +93,7 @@ const Answers: React.FC<{ grade: QuizGrade }> = ({ grade }) => (
   </div>
 );
 
-const Section: React.FC<{ title: string; pct?: number | null; raw?: number; incomplete?: boolean; children: React.ReactNode }> = ({ title, pct, raw, incomplete, children }) => (
+const Section: React.FC<{ title: string; pct?: number | null; raw?: number; hint?: number; incomplete?: boolean; children: React.ReactNode }> = ({ title, pct, raw, hint, incomplete, children }) => (
   <div className="rounded-xl bg-white/[0.03] border border-white/10 p-2.5 space-y-1.5">
     <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-stone-400">
       <span>{title}</span>
@@ -102,7 +102,9 @@ const Section: React.FC<{ title: string; pct?: number | null; raw?: number; inco
       ) : (
         pct != null && (
           <span className="text-stone-200">
-            {pct}%{raw != null && raw < pct && <span className="text-stone-500 normal-case font-bold"> (raw {raw}%, {QUIZ_FLOOR}% minimum)</span>}
+            {pct}%
+            {hint ? <span className="text-stone-500 normal-case font-bold"> (hint −{hint}%)</span> : null}
+            {raw != null && raw - (hint ?? 0) < pct && <span className="text-stone-500 normal-case font-bold"> (raw {raw}%, {QUIZ_FLOOR}% minimum)</span>}
           </span>
         )
       )}
@@ -149,10 +151,10 @@ export const QuizBatchDetails: React.FC<{ grade: QuizGrade; part3?: number; onPa
         <Section title={`The gig · ${grade.scenario.title}`}>
           <div className="text-[11px] text-stone-300">{grade.scenario.sources.map((s) => s.label).join(' · ')}</div>
         </Section>
-        <Section title={`Part 1 · Plan it${grade.planC.revised ? ' (2 passes)' : ''}`} pct={grade.planC.percentage} raw={grade.planC.rawPercentage} incomplete={grade.incomplete.includes('Part 1')}>
+        <Section title={`Part 1 · Plan it${grade.planC.revised ? ' (2 passes)' : ''}`} pct={grade.planC.percentage} raw={grade.planC.rawPercentage} hint={grade.planC.hintCost} incomplete={grade.incomplete.includes('Part 1')}>
           <PlanGrid grade={grade} />
         </Section>
-        <Section title={`Part 2 · Fix it${grade.fixC?.revised ? ' (2 passes)' : ''}`} pct={grade.fixC?.percentage ?? null} raw={grade.fixC?.rawPercentage} incomplete={grade.incomplete.includes('Part 2')}>
+        <Section title={`Part 2 · Fix it${grade.fixC?.revised ? ' (2 passes)' : ''}`} pct={grade.fixC?.percentage ?? null} raw={grade.fixC?.rawPercentage} hint={grade.fixC?.hintCost} incomplete={grade.incomplete.includes('Part 2')}>
           <FixList grade={grade} />
         </Section>
       </div>
@@ -204,10 +206,10 @@ export const QuizReviewPanel: React.FC<{ grade: QuizGrade; part: 1 | 2; onPart: 
       </div>
     </div>
     <div className="flex-1 overflow-y-auto p-3 space-y-2">
-      <Section title={`Part 1 · Plan it${grade.planC.revised ? ' (2 passes)' : ''}`} pct={grade.planC.percentage} raw={grade.planC.rawPercentage} incomplete={grade.incomplete.includes('Part 1')}>
+      <Section title={`Part 1 · Plan it${grade.planC.revised ? ' (2 passes)' : ''}`} pct={grade.planC.percentage} raw={grade.planC.rawPercentage} hint={grade.planC.hintCost} incomplete={grade.incomplete.includes('Part 1')}>
         <PlanGrid grade={grade} />
       </Section>
-      <Section title={`Part 2 · Fix it${grade.fixC?.revised ? ' (2 passes)' : ''}`} pct={grade.fixC?.percentage ?? null} raw={grade.fixC?.rawPercentage} incomplete={grade.incomplete.includes('Part 2')}>
+      <Section title={`Part 2 · Fix it${grade.fixC?.revised ? ' (2 passes)' : ''}`} pct={grade.fixC?.percentage ?? null} raw={grade.fixC?.rawPercentage} hint={grade.fixC?.hintCost} incomplete={grade.incomplete.includes('Part 2')}>
         <FixList grade={grade} />
       </Section>
       <Section title="Part 3 · Explain it">

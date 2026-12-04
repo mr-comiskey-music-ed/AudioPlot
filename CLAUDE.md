@@ -216,7 +216,8 @@ challenges can reach 100%. Setups of 4+ score as before.
   `liveOutputsOf` counts a plot that fits EITHER size, so old Standard Part 2 plots still grade.
 - Hints on request (Hint button in Part 1 and Part 2, `planHints` / `fixHints`): the two biggest problems as
   generic one-liners ("Your mic types aren't ideal...", "Any instrument that can be plugged in should use a
-  DI"), free, never about PA or monitors (the submit reminder covers those). Part 1 also has a Line check
+  DI"), costing 5 points off that part (once per part, however many clicks; `HINT_COST`, kept as `h1` / `h2`,
+  taken before the 50% floor so it can't push a part below it), never about PA or monitors (the submit reminder covers those). Part 1 also has a Line check
   (own ticks, not graded, kept as `l1`; unticked ones get a reminder at submit).
 - Scoring: each part (1, 2, 3) is lifted to a 50% floor (`QUIZ_FLOOR`; `CombinedResult.rawPercentage` keeps
   the raw score, the batch view shows "raw N%"). A part that was never submitted or is empty is
@@ -269,6 +270,11 @@ challenges can reach 100%. Setups of 4+ score as before.
 - Batch view: quiz codes show Part 1 · Part 2 %, a Part 3 box (in the tab only, goes into
   the CSV), a class summary of the most-missed checks and faults, and a review panel with
   the regenerated gig and a Part 1 / Part 2 plot switch (`QuizReviewPanel.tsx`).
+
+## Monitor outs
+The snake has only MON 1 and MON 2. Dropping a 3rd wedge or IEM transmitter on the plot (any mode, the quiz
+and Learn included) is allowed but shows a pop-up (`StudioCanvas.tsx`, `MONITOR_OUT_GEAR`): there are only 2
+monitor outs, so more than 2 monitors must be daisy chained and share a mix. It shows once, on the 3rd.
 
 ## Live soundcheck needs somewhere to hear it
 On the live stage, soundcheck is silent until a PA speaker is cabled to MAIN L/R or a wedge /

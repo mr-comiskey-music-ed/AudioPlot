@@ -1186,16 +1186,16 @@ export default function App() {
     if (!quizRec?.p1 || !quizScenario) return null;
     const first = planItems(evaluatePlan(unpackPlot(quizRec.p1), quizScenario));
     const second = quizRec.p1r ? planItems(evaluatePlan(unpackPlot(quizRec.p1r), quizScenario)) : null;
-    return combineAttempts(first, second, unpackPlot(quizRec.p1).placedGear.length > 0); // an empty stage gets no floor
+    return combineAttempts(first, second, unpackPlot(quizRec.p1).placedGear.length > 0, !!quizRec.h1); // an empty stage gets no floor
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quizRec?.p1, quizRec?.p1r, quizScenario]);
+  }, [quizRec?.p1, quizRec?.p1r, quizScenario, quizRec?.h1]);
   const quizFixResult = useMemo(() => {
     if (!quizRec?.p2 || !quizScenario || !quizFix) return null;
     const first = fixItems(evaluateFix(unpackPlot(quizRec.p2), quizScenario, quizFix.errors));
     const second = quizRec.p2r ? fixItems(evaluateFix(unpackPlot(quizRec.p2r), quizScenario, quizFix.errors)) : null;
-    return combineAttempts(first, second);
+    return combineAttempts(first, second, true, !!quizRec.h2);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quizRec?.p2, quizRec?.p2r, quizScenario, quizFix]);
+  }, [quizRec?.p2, quizRec?.p2r, quizScenario, quizFix, quizRec?.h2]);
   const updateQuiz = (changes: Partial<QuizRecord>) => {
     setQuizRec((r) => (r ? { ...r, ...changes } : r));
     setQuizCode(null);
@@ -1431,12 +1431,14 @@ export default function App() {
             onRevealPlan={() => updateQuiz({ ph: 'plan_final' })}
             onReviseFix={handleQuizReviseFix}
             onRevealFix={() => updateQuiz({ ph: 'fix_final' })}
+            hintUsed={quizRec.ph.startsWith('fix') ? !!quizRec.h2 : !!quizRec.h1}
             planLineChecked={quizRec.l1 ?? []}
             onPlanLineCheck={(key, on) =>
               updateQuiz({ l1: on ? [...new Set([...(quizRec.l1 ?? []), key])] : (quizRec.l1 ?? []).filter((k) => k !== key) })
             }
             getHints={() => {
               if (!quizScenario) return [];
+              updateQuiz(quizRec.ph.startsWith('fix') ? { h2: true } : { h1: true }); // a hint costs 5% on that part
               const now = quizPlotNow();
               return quizRec.ph.startsWith('fix') && quizFix ? fixHints(now, quizScenario, quizFix.errors) : planHints(now, quizScenario);
             }}

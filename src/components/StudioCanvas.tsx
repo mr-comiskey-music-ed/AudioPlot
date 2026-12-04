@@ -78,6 +78,10 @@ interface MarqueeBoxState {
   initialSelectedIds: string[];
 }
 
+/** Gear that takes a snake monitor out (MON 1 / MON 2): wedges and IEM transmitters. */
+const MONITOR_OUT_GEAR = ['gear_stage_monitor', 'gear_iem_transmitter'];
+const MONITOR_OUTS = 2;
+
 export const StudioCanvas: React.FC<StudioCanvasProps> = ({
   environment,
   placedGear,
@@ -451,6 +455,9 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
     setInternalActiveCableTool(type);
     onActiveCableToolChange?.(type);
   };
+
+  // Shown when a 3rd stage monitor is added: the snake has only 2 monitor outs
+  const [showMonitorLimit, setShowMonitorLimit] = useState(false);
 
   // Signal flow error toast notification state
   const [errorNotification, setErrorNotification] = useState<{ title: string; message: string } | null>(null);
@@ -1041,6 +1048,10 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
       onUpdateGear([...placedGear, newGear], { action: `Add ${newDef.name}` });
       setSelectedItemIds([instanceId]);
       onSelectItem(instanceId);
+      // The snake only has MON 1 and MON 2. A third wedge / IEM transmitter is allowed (it daisy-chains), but say so.
+      if (MONITOR_OUT_GEAR.includes(data.gearId) && placedGear.filter((g) => MONITOR_OUT_GEAR.includes(g.gearId)).length === MONITOR_OUTS) {
+        setShowMonitorLimit(true);
+      }
     } catch {
       // ignore
     }
@@ -1757,6 +1768,39 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
       )}
 
       {/* Delete Confirmation Dialog */}
+      {showMonitorLimit && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in" onClick={() => setShowMonitorLimit(false)}>
+          <div
+            id="monitor-limit-dialog"
+            role="dialog"
+            aria-label="Monitor outputs"
+            className="bg-stone-900 border border-stone-800 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-4">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 flex-shrink-0 font-black">
+                2
+              </div>
+              <div className="flex-1">
+                <h3 className="text-base font-bold text-stone-100">Only 2 monitor outs</h3>
+                <p className="text-sm text-stone-300 mt-1 leading-relaxed">
+                  There are only 2 monitor outs from the snake. If you want more than 2 monitors, you'll have to daisy chain two together that will use the same mix.
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end pt-1">
+              <button
+                id="btn-monitor-limit-ok"
+                autoFocus
+                onClick={() => setShowMonitorLimit(false)}
+                className="px-4 py-2 text-xs font-bold bg-amber-500 hover:bg-amber-400 text-stone-950 rounded-xl shadow-lg transition"
+              >
+                Got it
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {deleteConfirmDialog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in">
           <div className="bg-stone-900 border border-stone-800 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">

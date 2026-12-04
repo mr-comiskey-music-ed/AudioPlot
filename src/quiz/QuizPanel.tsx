@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ClipboardCheck, Copy, Eye, Headphones, Lightbulb, ListChecks, Play, RotateCcw, Square, Wrench, PencilLine, Send } from 'lucide-react';
-import { CombinedResult, QuizPhase, QuizScenario, QuizSource, QUIZ_WEIGHTS, SourceStatus, explainQuestion, statusOf } from './quizEngine';
+import { CombinedResult, QuizPhase, QuizScenario, QuizSource, HINT_COST, QUIZ_WEIGHTS, SourceStatus, explainQuestion, statusOf } from './quizEngine';
 
 interface QuizPanelProps {
   phase: QuizPhase;
@@ -38,6 +38,8 @@ interface QuizPanelProps {
   onPlanLineCheck: (key: string, on: boolean) => void;
   /** Generic hints about the stage as it is right now (the two biggest problems) */
   getHints: () => string[];
+  /** Already used the Hint button in this part (the cost is taken once per part) */
+  hintUsed: boolean;
 }
 
 const PARTS: { id: 'plan' | 'fix' | 'explain'; label: string }[] = [
@@ -203,14 +205,17 @@ const LineCheck: React.FC<{ scenario: QuizScenario; checked: string[]; onCheck: 
 );
 
 /** Generic hints on request: the two biggest problems right now, never which source or how to fix it. */
-const HintBox: React.FC<{ getHints: () => string[]; resetKey: string }> = ({ getHints, resetKey }) => {
+const HintBox: React.FC<{ getHints: () => string[]; resetKey: string; used: boolean }> = ({ getHints, resetKey, used }) => {
   const [hints, setHints] = useState<string[] | null>(null);
   React.useEffect(() => setHints(null), [resetKey]);
   return (
     <div className="space-y-2">
       <Btn id="btn-quiz-hint" tone="plain" onClick={() => setHints(getHints())}>
-        <Lightbulb className="w-4 h-4" /> {hints ? 'Update my hint' : 'Hint'}
+        <Lightbulb className="w-4 h-4" /> {hints ? 'Update my hint' : used ? 'Hint' : `Hint (−${HINT_COST}% on this part)`}
       </Btn>
+      {!used && !hints && (
+        <div className="text-[11px] text-stone-500 leading-snug">Using a hint takes {HINT_COST}% off this part. Once is the same as many times.</div>
+      )}
       {hints && (
         <div id="quiz-hints" className="rounded-xl border border-yellow-500/30 bg-yellow-500/[0.07] p-3">
           <div className="text-[10px] font-black uppercase tracking-wider text-yellow-300 mb-1">Hint</div>
@@ -319,7 +324,7 @@ export const QuizPanel: React.FC<QuizPanelProps> = (props) => {
             )}
             <LineCheck scenario={scenario} checked={props.planLineChecked} onCheck={props.onPlanLineCheck} part={1} />
             {soundcheck}
-            <HintBox getHints={props.getHints} resetKey={phase} />
+            <HintBox getHints={props.getHints} resetKey={phase} used={props.hintUsed} />
             <Btn id="btn-quiz-submit-plan" onClick={props.onSubmitPlan}>
               <Send className="w-4 h-4" /> {phase === 'plan' ? 'Submit Part 1' : 'Submit my second pass'}
             </Btn>
@@ -329,6 +334,7 @@ export const QuizPanel: React.FC<QuizPanelProps> = (props) => {
         {(phase === 'plan_done' || phase === 'plan_final') && plan && (
           <>
             <ScoreCard title={plan.revised ? 'Part 1 score (with second pass)' : 'Part 1 score'} pct={plan.percentage} />
+            {plan.hintCost > 0 && <div className="text-[11px] text-stone-400 text-center">Includes −{plan.hintCost}% for using a hint.</div>}
             <PlanRows scenario={scenario} result={plan} />
             {phase === 'plan_done' && plan.percentage < 100 ? (
               <Choice idRevise="btn-quiz-revise-plan" idReveal="btn-quiz-reveal-plan" onRevise={props.onRevisePlan} onReveal={props.onRevealPlan} />
@@ -357,7 +363,7 @@ export const QuizPanel: React.FC<QuizPanelProps> = (props) => {
             )}
             <LineCheck scenario={scenario} checked={props.lineChecked} onCheck={props.onLineCheck} />
             {soundcheck}
-            <HintBox getHints={props.getHints} resetKey={phase} />
+            <HintBox getHints={props.getHints} resetKey={phase} used={props.hintUsed} />
             <Btn id="btn-quiz-submit-fix" onClick={props.onSubmitFix}>
               <Send className="w-4 h-4" /> {phase === 'fix' ? 'Submit Part 2' : 'Submit my second pass'}
             </Btn>
@@ -372,6 +378,7 @@ export const QuizPanel: React.FC<QuizPanelProps> = (props) => {
         {(phase === 'fix_done' || phase === 'fix_final') && fix && (
           <>
             <ScoreCard title={fix.revised ? 'Part 2 score (with second pass)' : 'Part 2 score'} pct={fix.percentage} />
+            {fix.hintCost > 0 && <div className="text-[11px] text-stone-400 text-center">Includes −{fix.hintCost}% for using a hint.</div>}
             <div className="text-[13px] text-stone-300 flex items-center justify-between">
               <span>
                 Problems fixed: {fix.items.filter((i) => i.id !== 'rest' && i.credit === 1).length} of {fix.items.filter((i) => i.id !== 'rest').length}

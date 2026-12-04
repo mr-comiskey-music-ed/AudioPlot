@@ -52,12 +52,14 @@ export function gradeQuiz(project: StudioProjectState): QuizGrade | null {
   const plan = evaluatePlan(part1Plot, scenario);
   const planRev = rec.p1r ? evaluatePlan(toPlot(unpackProject(rec.p1r as Record<string, any>)), scenario) : null;
   const part1Done = rec.ph !== 'intro' && rec.ph !== 'plan' && part1Plot.placedGear.length > 0;
-  const planC = combineAttempts(planItems(plan), planRev && planItems(planRev), part1Done);
+  const planC = combineAttempts(planItems(plan), planRev && planItems(planRev), part1Done, !!rec.h1);
   const errors = buildFixScenario(scenario).errors;
   const fixC = part2Plot
     ? combineAttempts(
         fixItems(evaluateFix(part2Plot, scenario, errors)),
-        rec.p2r ? fixItems(evaluateFix(toPlot(unpackProject(rec.p2r as Record<string, any>)), scenario, errors)) : null
+        rec.p2r ? fixItems(evaluateFix(toPlot(unpackProject(rec.p2r as Record<string, any>)), scenario, errors)) : null,
+        true,
+        !!rec.h2
       )
     : null;
   const explainAbout = explainSource(scenario);
