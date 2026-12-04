@@ -201,7 +201,7 @@ challenges can reach 100%. Setups of 4+ score as before.
   v1/v2 codes with a DJ Rig still grade; their gigs read "A band and a DJ" or "DJ set with live players".
 - `school-dance` is singer + kit from v4 on (Laptop / Phone + kit in v3 = `before4`; DJ Rig + kit in v1-2 = `before3`).
 - Live stage only. Three parts: Plan it (build from scratch), Fix it (the same band set up
-  by "someone else" with 3-4 seeded faults), Explain it (two written answers). Weights
+  by "someone else" with 2-3 seeded faults from v4, 3-4 before), Explain it (two written answers). Weights
   50 / 30 / 20; Part 3 is scored by the teacher in the batch view.
 - Flow details (`QuizPanel.tsx`, `App.tsx`): the intro is three short colour-coded cards (Plan it /
   Fix it / Explain it) and a Start button, no band list; the lineup shows from Part 1 on. Starting
@@ -231,12 +231,12 @@ challenges can reach 100%. Setups of 4+ score as before.
   are fine), own channel with no doubles, plus no extra/dead channels, PA speakers on MAIN
   L/R and stage monitors on MON 1/2 (submitting without either gets a reminder first).
   Students see the % and Pass / Partly / Missed (green / yellow / red) per source, no reasons.
-- After each part's submit: "Take another pass (half credit for fixes)" or "Show me what I
-  missed". First try counts in full, anything fixed on the second pass earns half
+- After each part's submit: "Take another pass (75% credit for fixes)" or "Show me what I
+  missed". First try counts in full, anything fixed on the second pass earns 75%
   (`combineAttempts`); either way they then see what they missed in plain words. Second
   attempts ride in the code as `p1r` / `p2r`. "Piano" accepts an acoustic piano with mics or a
   keyboard into a DI. The kit is kick + snare + hi-hat (3 sources).
-- Part 2 faults (`buildFixScenario`): mostly on the plot (unpatched, wrong mic, no mic, mic
+- Part 2 faults (`buildFixScenario`; v1-3 numbers below, v4 is 2-3 faults with one mixer fault max and no silent ones): mostly on the plot (unpatched, wrong mic, no mic, mic
   on an electric instrument, missing DI, DJ Rig half connected, instrument cable unplugged,
   a PA speaker or the monitor unplugged); the mixer gets one fault, or two of four, never the
   majority (`MIXER_FAULTS`: muted, soloed, gain zero, fader down, 48V off, panned hard, main
