@@ -1073,6 +1073,21 @@ function mixOk(p: QuizPlot, r: SourceResult, key: SourceKind, matched: PlacedGea
   };
 }
 
+/** How far a control must move from where its fault left it (gain 0, fader 3, pan 50, main fader 8) to count as started. */
+const GAIN_RAISED = 10;
+const FADER_RAISED = 13;
+const PAN_EASED = 40;
+const MAIN_RAISED = 18;
+
+/** What is still wrong on a partly fixed source, by the check that still fails. */
+const PARTIAL_NOTE: Record<CheckId, string> = {
+  input: "It's partly fixed, but it still isn't the right mic or DI for this source",
+  cable: "It's partly fixed, but its signal still doesn't get all the way to the snake",
+  phantom: "It's partly fixed, but 48V is still set wrong (on only for condensers)",
+  stereo: "It's partly fixed, but a stereo source needs both sides (L and R) on two channels",
+  channel: "It's partly fixed, but it should be on its own channel, without doubling up",
+};
+
 const stereoSource = (k?: SourceKind) => k === 'laptop' || k === 'dj_rig';
 const STEREO_NOTE = 'Only one side (L or R) is connected. A stereo source needs both, on two channels';
 
@@ -1121,10 +1136,37 @@ export function evaluateFix(p: QuizPlot, scenario: QuizScenario, errors: Injecte
     return !!r && stereoSource(e.source) && ['wrong_di', 'unpatched'].includes(e.kind) &&
       r.channels.length === 1 && !!r.checks.input && !!r.checks.phantom && r.checks.stereo === false;
   };
+  // Found it and started on the fix, but it still isn't right: half credit, and a note saying what is left.
+  const progress = (e: InjectedError): string | undefined => {
+    if (!e.source) return e.kind === 'main_down' && p.masterBus.fader >= MAIN_RAISED && !mainOk ? 'The main fader is up a little, but still too low' : undefined;
+    const r = bySource.get(e.source);
+    const inst = matched.get(e.source);
+    if (!r || !inst) return undefined;
+    const chs = p.mixerChannels.filter((c) => r.channels.includes(c.channelNumber));
+    const caps = capturesOf(p, inst);
+    // Mixer settings: moved the right way from where the fault left them, but not far enough
+    if (e.kind === 'gain_zero') return chs.some((c) => c.gain >= GAIN_RAISED) ? 'Gain is up a little, but still too low' : undefined;
+    if (e.kind === 'fader_down') return chs.some((c) => c.fader >= FADER_RAISED) ? 'The fader is up a little, but still too low' : undefined;
+    if (e.kind === 'pan_hard') return chs.length === 1 && Math.abs(chs[0].pan) <= PAN_EASED ? 'Panned toward the center, but still too far to one side' : undefined;
+    // Plot faults: the source now has something of the right kind in place, but a check on it still fails
+    const started =
+      e.kind === 'no_mic' ? caps.some((c) => c.kind === 'mic')
+      : e.kind === 'missing_di' ? caps.some((c) => c.kind === 'di')
+      : e.kind === 'unplugged' ? caps.length > 0
+      : e.kind === 'mic_on_instrument' ? caps.length > 0 && !caps.some((c) => c.onInstrument)
+      : e.kind === 'wrong_mic' || e.kind === 'wrong_di' ? !!r.checks.input
+      : e.kind === 'unpatched' ? r.channels.length > 0
+      : false;
+    if (!started) return undefined;
+    const left = (['input', 'cable', 'phantom', 'stereo', 'channel'] as CheckId[]).find((id) => r.checks[id] === false);
+    return left ? PARTIAL_NOTE[left] : undefined;
+  };
   const results = errors.map((e) => {
     const fixed = fixedOne(e);
-    const partial = !fixed && halfway(e);
-    return { ...e, fixed, partial, note: fixed ? undefined : partial ? STEREO_NOTE : micNote(p, e, matched.get(e.source as SourceKind)) };
+    const stereoHalf = !fixed && halfway(e);
+    const more = fixed || stereoHalf ? undefined : progress(e);
+    const partial = stereoHalf || !!more;
+    return { ...e, fixed, partial, note: fixed ? undefined : stereoHalf ? STEREO_NOTE : more ?? micNote(p, e, matched.get(e.source as SourceKind)) };
   });
   const broken = new Set(errors.map((e) => e.source).filter(Boolean));
   const globalBroken = new Set(errors.filter((e) => !e.source).map((e) => e.kind));

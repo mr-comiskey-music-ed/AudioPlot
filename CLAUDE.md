@@ -255,7 +255,12 @@ challenges can reach 100%. Setups of 4+ score as before.
   the guitar amp" (`errorLabel`), and an unfixed mic fault adds a note saying what is still wrong
   (`micNote`: mic on the guitar, wrong mic on the amp, amp has no mic). A Laptop / Phone or DJ Rig with
   only one side connected earns HALF credit on that fault (`ScoredItem.part`, `halfway` in
-  `evaluateFix`; a second pass that finishes it is still half). "Not patched" on a Laptop / DJ Rig needs
+  `evaluateFix`). Any fault found and started but not finished also earns half (`progress` in `evaluateFix`,
+  with a note saying what is left): the right mic / DI in place but not patched, 48V wrong or doubled up; a
+  mic added where there was none; a DI put back; an instrument cable replugged; a mic moved off the guitar;
+  something patched that still doesn't carry signal; and gain / fader / pan / main fader moved the right way
+  but not far enough (`GAIN_RAISED` etc.; mute, solo, 48V and PA / monitor faults are all-or-nothing). A broken
+  plot never earns partial credit, so nothing is free. A second pass that finishes a half-fixed fault earns 75%. "Not patched" on a Laptop / DJ Rig needs
   both sides (like Part 1); a keyboard on one mono channel is still fine. "What you missed" shows each
   line once (a missing source fails every check with the same words).
 - Channel labels (`deriveChannelLabel`, patch handler in `App.tsx`): one patched channel of a stereo
