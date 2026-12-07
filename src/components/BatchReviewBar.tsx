@@ -38,7 +38,6 @@ export const BatchReviewBar: React.FC<BatchReviewBarProps> = ({ entry, position,
         </span>
         <span className="font-black text-white truncate max-w-[160px]">{entry.project.studentName || 'Unnamed student'}</span>
         <span className="text-stone-400 truncate max-w-[180px] hidden sm:inline">
-          {entry.project.period ? `P${entry.project.period} · ` : ''}
           {entry.challengeTitle}
         </span>
         <span className={`font-black px-2 py-0.5 rounded-full border ${color} shrink-0`}>

@@ -63,6 +63,8 @@ the goal is students designing real setups with understanding.
   pull up each student's work one at a time. The Teacher Code Check box
   in Share & Submit takes one code or many and always opens the batch
   view; there is no separate single-code check.
+- The batch view and CSV have no Period column, sort or filter (codes come from Google Classroom, which
+  already groups classes). The `p` key stays in the code format, so old codes still decode.
 
 ## Signal flow simulation
 Signal path: source → mic/DI/amp → snake input → mixer channel →
