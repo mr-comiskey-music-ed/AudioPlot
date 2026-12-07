@@ -222,12 +222,11 @@ export function downloadBatchCsv(entries: BatchEntry[], quizPart3: Map<number, n
   };
   const hasQuiz = entries.some((e) => e.quiz);
   const quizHeader = hasQuiz ? ['Quiz Part 1 %', 'Quiz Part 2 %', 'Quiz Part 3 % (teacher)', 'Quiz Total %', 'Quiz Why', 'Quiz Fix Explained', 'Quiz Started', 'Quiz Finished', 'Quiz Minutes', 'Quiz Incomplete'] : [];
-  const header = ['Student', 'Period', 'Challenge', 'Mode', 'Learn Done', 'Score', 'Max Score', 'Percent', 'Letter', 'Issues', ...categoryNames, ...quizHeader];
+  const header = ['Student', 'Challenge', 'Mode', 'Learn Done', 'Score', 'Max Score', 'Percent', 'Letter', 'Issues', ...categoryNames, ...quizHeader];
   const rows = entries.map((e) => {
     const cats = Object.values(e.evaluation.categories);
     return [
       e.project.studentName,
-      e.project.period,
       e.challengeTitle,
       e.project.environment === 'live_stage' ? 'Live Stage' : 'Studio',
       e.project.learnDone ? 'Yes' : 'No',

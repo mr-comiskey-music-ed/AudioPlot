@@ -16,7 +16,7 @@ import { BatchParseResult, BatchEntry, classPatterns, downloadBatchCsv } from '.
 import { quizPatterns, quizTotal } from '../quiz/quizBatch';
 import { QuizBatchDetails } from '../quiz/QuizReviewPanel';
 
-type SortKey = 'name' | 'score' | 'period';
+type SortKey = 'name' | 'score';
 
 interface BatchGradeModalProps {
   isOpen: boolean;
@@ -51,7 +51,6 @@ export const BatchGradeModal: React.FC<BatchGradeModalProps> = ({
   onReview,
 }) => {
   const [sortKey, setSortKey] = useState<SortKey>('name');
-  const [periodFilter, setPeriodFilter] = useState<string>('all');
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [showPatterns, setShowPatterns] = useState(true);
   // Part 3 of a quiz is read and scored by the teacher. Kept in this tab only (goes into the CSV).
@@ -59,25 +58,13 @@ export const BatchGradeModal: React.FC<BatchGradeModalProps> = ({
   const scoreOf = (e: BatchEntry) => (e.quiz ? quizTotal(e.quiz, part3.get(e.id)) ?? e.evaluation.percentage : e.evaluation.percentage);
 
   const entries = result?.entries ?? [];
-  const periods = useMemo(
-    () =>
-      Array.from(new Set<string>(entries.map((e) => e.project.period || '—'))).sort((a: string, b: string) =>
-        a.localeCompare(b, undefined, { numeric: true })
-      ),
-    [entries]
-  );
-
   const visible: BatchEntry[] = useMemo(() => {
-    const list = entries.filter((e) => periodFilter === 'all' || (e.project.period || '—') === periodFilter);
-    return [...list].sort((a, b) => {
+    return [...entries].sort((a, b) => {
       if (sortKey === 'score') return scoreOf(b) - scoreOf(a);
-      if (sortKey === 'period')
-        return (a.project.period || '').localeCompare(b.project.period || '', undefined, { numeric: true }) ||
-          lastName(a.project.studentName).localeCompare(lastName(b.project.studentName));
       return lastName(a.project.studentName).localeCompare(lastName(b.project.studentName));
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entries, sortKey, periodFilter, part3]);
+  }, [entries, sortKey, part3]);
 
   const patterns = useMemo(
     () =>
@@ -175,7 +162,6 @@ export const BatchGradeModal: React.FC<BatchGradeModalProps> = ({
                 <button
                   onClick={() => {
                     setExpandedId(null);
-                    setPeriodFilter('all');
                     onClear();
                   }}
                   className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-stone-200 font-bold flex items-center gap-1.5 cursor-pointer"
@@ -245,7 +231,7 @@ export const BatchGradeModal: React.FC<BatchGradeModalProps> = ({
                 {/* Controls */}
                 <div className="flex flex-wrap items-center gap-2 text-[11px]">
                   <span className="text-stone-400">Sort:</span>
-                  {(['name', 'score', 'period'] as SortKey[]).map((k) => (
+                  {(['name', 'score'] as SortKey[]).map((k) => (
                     <button
                       key={k}
                       onClick={() => setSortKey(k)}
@@ -253,26 +239,9 @@ export const BatchGradeModal: React.FC<BatchGradeModalProps> = ({
                         sortKey === k ? 'bg-orange-500 text-stone-950 border-orange-400 font-black' : 'bg-white/5 border-white/10 text-stone-300'
                       }`}
                     >
-                      {k === 'name' ? 'Last name' : k === 'score' ? 'Score' : 'Period'}
+                      {k === 'name' ? 'Last name' : 'Score'}
                     </button>
                   ))}
-                  {periods.length > 1 && (
-                    <>
-                      <span className="text-stone-400 ml-2">Period:</span>
-                      <select
-                        value={periodFilter}
-                        onChange={(e) => setPeriodFilter(e.target.value)}
-                        className="bg-stone-900 border border-white/20 rounded-lg px-2 py-1 text-stone-200 cursor-pointer"
-                      >
-                        <option value="all">All</option>
-                        {periods.map((p) => (
-                          <option key={p} value={p}>
-                            {p}
-                          </option>
-                        ))}
-                      </select>
-                    </>
-                  )}
                   <button
                     onClick={() => onReview(order, 0)}
                     disabled={!order.length}
@@ -284,9 +253,8 @@ export const BatchGradeModal: React.FC<BatchGradeModalProps> = ({
 
                 {/* Table */}
                 <div className="border border-white/10 rounded-2xl overflow-hidden">
-                  <div className="grid grid-cols-[1fr_60px_1fr_92px_60px_96px] gap-2 px-3 py-2 bg-white/5 text-[10px] font-black uppercase tracking-wider text-stone-400">
+                  <div className="grid grid-cols-[1fr_1fr_92px_60px_96px] gap-2 px-3 py-2 bg-white/5 text-[10px] font-black uppercase tracking-wider text-stone-400">
                     <span>Student</span>
-                    <span>Period</span>
                     <span>Challenge / Quiz</span>
                     <span className="text-right">Score</span>
                     <span className="text-center">Grade</span>
@@ -299,7 +267,7 @@ export const BatchGradeModal: React.FC<BatchGradeModalProps> = ({
                       <div key={e.id} className="border-t border-white/5">
                         <div
                           onClick={() => setExpandedId(open ? null : e.id)}
-                          className="grid grid-cols-[1fr_60px_1fr_92px_60px_96px] gap-2 px-3 py-2 items-center text-xs hover:bg-white/5 cursor-pointer"
+                          className="grid grid-cols-[1fr_1fr_92px_60px_96px] gap-2 px-3 py-2 items-center text-xs hover:bg-white/5 cursor-pointer"
                         >
                           <span className="font-bold text-stone-100 truncate flex items-center gap-1.5">
                             {open ? <ChevronDown className="w-3.5 h-3.5 shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 shrink-0" />}
@@ -318,7 +286,6 @@ export const BatchGradeModal: React.FC<BatchGradeModalProps> = ({
                               </span>
                             )}
                           </span>
-                          <span className="text-stone-300">{e.project.period || '—'}</span>
                           <span className="text-stone-300 truncate">{e.challengeTitle}</span>
                           <span className="text-right text-stone-200" title={e.quiz ? 'Quiz Part 1 and Part 2' : undefined}>
                             {e.quiz
