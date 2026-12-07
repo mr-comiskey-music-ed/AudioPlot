@@ -345,9 +345,18 @@ export interface SourceResult {
   cablePart?: boolean;
 }
 
+/** A mixer channel with gear patched into it that isn't part of any source in the gig. */
+export interface ExtraChannel {
+  channel: number;
+  /** Plain words for what is on it, e.g. "a mic that isn't aimed at any instrument in the gig" */
+  what: string;
+}
+
 export interface PlanResult {
   sources: SourceResult[];
   extraChannelsOk: boolean;
+  /** Which channels failed "extraChannelsOk", and why, in plain words */
+  extras: ExtraChannel[];
   /** PA speakers in the PA zones on MAIN L/R (same check as the live grader) */
   pa: boolean;
   /** Wedge or IEM fed from MON 1/2 */
@@ -427,12 +436,41 @@ function evalSource(p: QuizPlot, s: QuizSource, inst: PlacedGear | undefined): S
   return { ...base, found: true, checks, passed, channels: chans, cablePart };
 }
 
+/** What a stray patched channel is, in words a student can act on. */
+function describeExtra(p: QuizPlot, g: PlacedGear): string {
+  const name = def(g)?.name ?? 'gear';
+  if (isMic(g)) {
+    if (g.latchedSourceInstanceId === 'room') return `a room mic (${name}), and no source in the gig needs one`;
+    const target = micTarget(p, g);
+    if (!target) return `a mic (${name}) that isn't aimed at any instrument in the gig`;
+    const tDef = def(target);
+    return tDef?.category === 'amplifier'
+      ? `a mic (${name}) on a ${tDef.name} that isn't connected to an instrument in the gig`
+      : `a mic (${name}) on a ${tDef?.name ?? 'source'} that isn't in the gig`;
+  }
+  if (isDiBoxId(g.gearId)) {
+    const plugged = cabledTo(p, g, ['quarter_inch', 'breakout'])[0];
+    return plugged
+      ? `a DI box on a ${def(plugged)?.name ?? 'source'} that isn't in the gig`
+      : "a DI box that isn't plugged into an instrument";
+  }
+  if (def(g)?.category === 'amplifier') return `a ${name} output that isn't connected to an instrument in the gig`;
+  if (def(g)?.category === 'instrument') return `a ${name} that isn't in the gig`;
+  return `${name}, which isn't part of the gig`;
+}
+
 /** Part 1 checklist on any plot (also used to check Part 2 fixes). */
 export function evaluatePlan(p: QuizPlot, scenario: QuizScenario): PlanResult {
   const matched = matchInstruments(p, scenario.sources);
   const sources = scenario.sources.map((s) => evalSource(p, s, matched.get(s.key)));
   const owned = new Set(sources.flatMap((r) => r.channels));
-  const extraChannelsOk = p.mixerChannels.every((ch) => !ch.assignedGearInstanceId || owned.has(ch.channelNumber));
+  const extras: ExtraChannel[] = p.mixerChannels
+    .filter((ch) => ch.assignedGearInstanceId && !owned.has(ch.channelNumber))
+    .map((ch) => {
+      const g = p.placedGear.find((x) => x.instanceId === ch.assignedGearInstanceId);
+      return { channel: ch.channelNumber, what: g ? describeExtra(p, g) : 'gear that is no longer on the stage' };
+    });
+  const extraChannelsOk = extras.length === 0;
   const outs = liveOutputsOf(p);
   let earned = (extraChannelsOk ? 1 : 0) + (outs.pa ? 1 : 0) + (outs.monitors ? 1 : 0);
   let possible = 3;
@@ -442,7 +480,7 @@ export function evaluatePlan(p: QuizPlot, scenario: QuizScenario): PlanResult {
       if (ok) earned += 1;
     });
   });
-  return { sources, extraChannelsOk, ...outs, earned, possible, percentage: Math.round((earned / possible) * 100) };
+  return { sources, extraChannelsOk, extras, ...outs, earned, possible, percentage: Math.round((earned / possible) * 100) };
 }
 
 /** PA and stage monitors, scored the way the live-stage grader scores them. */
@@ -514,7 +552,15 @@ export function planItems(r: PlanResult): ScoredItem[] {
       })
     );
   });
-  items.push({ id: 'extra', label: 'No extra or dead channels', missed: 'A channel is patched to something that isn\'t part of the band, or has no signal', ok: r.extraChannelsOk });
+  const extraWords = r.extras.map((e) => `CH ${e.channel} has ${e.what}`).join('; ');
+  items.push({
+    id: 'extra',
+    label: 'Every patched channel belongs to the gig',
+    missed: extraWords
+      ? `Stray channel: ${extraWords}. Every patched channel should carry a source from the gig`
+      : 'A channel is patched to something that isn\'t part of the gig',
+    ok: r.extraChannelsOk,
+  });
   items.push({ id: 'pa', label: 'PA speakers on MAIN L/R', missed: 'The PA speakers (in both PA zones, on MAIN L and MAIN R) weren\'t set up', ok: r.pa });
   items.push({ id: 'monitors', label: 'Stage monitors on MON 1/2', missed: 'No stage monitors (wedge or IEM) on MON 1 or MON 2', ok: r.monitors });
   return items;

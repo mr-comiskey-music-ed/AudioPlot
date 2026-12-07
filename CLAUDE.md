@@ -72,7 +72,11 @@ master bus → snake outputs (MAIN L/R, MON 1/2) → PA / monitors.
 - Mics capture a source acoustically, not by cable. A mic is tied to a
   source by `latchedSourceInstanceId` (an instance id, `'room'`, or
   `'drummer'`), or failing that by distance (within ~140px of an
-  instrument or amp).
+  instrument or amp). A mic that is dropped, or dragged, within 30px (box to
+  box) of an instrument or amp is assigned to it automatically and snaps to the
+  standard spot, as if picked in the Source list (`autoAssignMic` /
+  `sourceNearBox` in `StudioCanvas.tsx`). A mic already assigned, or set to (none)
+  and only clicked, is left alone.
 - Cables are `xlr`, `quarter_inch`, `speaker` or `breakout` (Laptop / Phone only). Each cable is checked
   as it's drawn (`src/components/canvas/signalValidation.ts`): e.g.
   electric guitar/bass/keys need 1/4" into an amp or DI; acoustic
@@ -232,6 +236,9 @@ challenges can reach 100%. Setups of 4+ score as before.
   the snake, 48V only where needed, stereo on two channels (DJ Rig, Laptop / Phone; keys on one channel
   are fine), own channel with no doubles, plus no extra/dead channels, PA speakers on MAIN
   L/R and stage monitors on MON 1/2 (submitting without either gets a reminder first).
+  The "Every patched channel belongs to the gig" item (id `extra`) fails when any patched channel isn't a
+  capture of a source in the lineup; the "what you missed" line names each stray channel and what is on it
+  (`PlanResult.extras`, `describeExtra`): a mic aimed at nothing, a DI not plugged into an instrument, gear not in the gig.
   Students see the % and Pass / Partly / Missed (green / yellow / red) per source, no reasons.
 - After each part's submit: "Take another pass (75% credit for fixes)" or "Show me what I
   missed". First try counts in full, anything fixed on the second pass earns 75%

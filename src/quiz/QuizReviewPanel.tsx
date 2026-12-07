@@ -45,7 +45,7 @@ const PlanGrid: React.FC<{ grade: QuizGrade }> = ({ grade }) => (
         </tr>
       ))}
       {[
-        ['extra', 'No extra or dead channels'],
+        ['extra', 'Every patched channel belongs to the gig'],
         ['pa', 'PA speakers on MAIN L/R'],
         ['monitors', 'Stage monitors on MON 1/2'],
       ].map(([id, label]) => (

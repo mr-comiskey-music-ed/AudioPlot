@@ -412,6 +412,8 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
 
     const handleWindowMouseUp = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
+      // A mic dragged in front of an instrument or amp is assigned to it, as if picked in the Source list
+      if (draggingId) autoAssignMicRef.current?.(draggingId);
       setDraggingId(null);
     };
 
@@ -455,6 +457,9 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
     setInternalActiveCableTool(type);
     onActiveCableToolChange?.(type);
   };
+
+  // Set each render to the mic auto-assign below, so the drag-end handler always sees the latest plot
+  const autoAssignMicRef = useRef<((instanceId: string) => void) | null>(null);
 
   // Shown when a 3rd stage monitor is added: the snake has only 2 monitor outs
   const [showMonitorLimit, setShowMonitorLimit] = useState(false);
@@ -758,6 +763,7 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
 
   const handleMouseUp = (e: React.MouseEvent) => {
     if (draggingId) {
+      autoAssignMicRef.current?.(draggingId);
       setDraggingId(null);
     }
 
@@ -935,6 +941,37 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
         const withinY = dropY >= item.y - 20 && dropY <= item.y + dims.height + 20;
         return withinX && withinY;
       });
+
+      // A new mic dropped on, or right in front of, an instrument or amp is assigned to it (like picking it in the Source list)
+      if (newDef.category === 'microphone' && !(targetItem && getGearById(targetItem.gearId)?.category === 'microphone')) {
+        const micDims = getGearBoxDimensions(data.gearId);
+        const src = sourceNearBox({ x: dropX - micDims.width / 2, y: dropY - micDims.height / 2, width: micDims.width, height: micDims.height });
+        if (src) {
+          const srcDef = getGearById(src.gearId);
+          const onDrum = src.gearId.includes('drum') || src.gearId === 'gear_drum_kit';
+          const srcDims = getGearBoxDimensions(src.gearId, !!src.latchedSourceInstanceId, src.customScale, src.customWidth, src.customHeight);
+          const itemDims = getGearBoxDimensions(data.gearId, true, undefined, undefined, undefined, onDrum);
+          const posX = Math.max(10, Math.min(rect.width - itemDims.width - 10, src.x + (srcDims.width - itemDims.width) / 2));
+          const wantY = onDrum ? src.y + srcDims.height * 0.85 : src.y + srcDims.height + 12;
+          const posY = Math.max(10, Math.min(rect.height - itemDims.height - 10, wantY));
+          const instanceId = `gear_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+          const attached: PlacedGear = {
+            instanceId,
+            gearId: data.gearId,
+            x: posX,
+            y: posY,
+            rotation: 0,
+            latchedSourceInstanceId: src.instanceId,
+            standHeight: undefined,
+            hasPopFilter: false,
+          };
+          onUpdateGear(fanOutMics([...placedGear, attached], src), { action: `Add ${newDef.name} on ${srcDef?.name}` });
+          setSelectedItemIds([instanceId]);
+          onSelectItem(instanceId);
+          showErrorToast('Microphone Attached', `Placed ${newDef.name} on ${srcDef?.name}`);
+          return;
+        }
+      }
 
       if (targetItem) {
         const targetDef = getGearById(targetItem.gearId);
@@ -1463,6 +1500,49 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
       onPatchToMixer(instanceId, targetGear.assignedChannel);
     }
   };
+
+  /** An instrument or amp whose box is within this many px of a mic's box counts as "right in front of it". */
+  const AUTO_ASSIGN_GAP = 30;
+
+  /** The nearest instrument or amp touching or just in front of this box, or null. */
+  const sourceNearBox = (box: { x: number; y: number; width: number; height: number }, excludeId?: string): PlacedGear | null => {
+    let best: PlacedGear | null = null;
+    let bestGap = Infinity;
+    let bestCenter = Infinity;
+    for (const g of placedGear) {
+      if (g.instanceId === excludeId) continue;
+      const cat = getGearById(g.gearId)?.category;
+      if (cat !== 'instrument' && cat !== 'amplifier') continue;
+      const d = getGearBoxDimensions(g.gearId, !!g.latchedSourceInstanceId, g.customScale, g.customWidth, g.customHeight);
+      const gapX = Math.max(0, box.x - (g.x + d.width), g.x - (box.x + box.width));
+      const gapY = Math.max(0, box.y - (g.y + d.height), g.y - (box.y + box.height));
+      const gap = Math.hypot(gapX, gapY);
+      if (gap > AUTO_ASSIGN_GAP) continue;
+      const center = Math.hypot(box.x + box.width / 2 - (g.x + d.width / 2), box.y + box.height / 2 - (g.y + d.height / 2));
+      if (gap < bestGap || (gap === bestGap && center < bestCenter)) {
+        best = g;
+        bestGap = gap;
+        bestCenter = center;
+      }
+    }
+    return best;
+  };
+
+  /** After a drag: an unassigned mic that was moved in front of an instrument or amp gets assigned to it. */
+  const autoAssignMic = (instanceId: string) => {
+    const mic = placedGear.find((g) => g.instanceId === instanceId);
+    if (!mic || getGearById(mic.gearId)?.category !== 'microphone' || mic.latchedSourceInstanceId) return;
+    const start = dragStartPositionsRef.current.get(instanceId);
+    dragStartPositionsRef.current.delete(instanceId); // once per drag (the canvas and the window both see the mouse-up)
+    // A plain click (no real move) shouldn't re-assign a mic someone set to (none)
+    if (!start || Math.hypot(mic.x - start.x, mic.y - start.y) < 4) return;
+    const d = getGearBoxDimensions(mic.gearId, false, mic.customScale, mic.customWidth, mic.customHeight);
+    const src = sourceNearBox({ x: mic.x, y: mic.y, width: d.width, height: d.height }, mic.instanceId);
+    if (!src) return;
+    setLatchedSource(mic.instanceId, src.instanceId);
+    showErrorToast('Microphone Attached', `Placed ${getGearById(mic.gearId)?.name} on ${getGearById(src.gearId)?.name}`);
+  };
+  autoAssignMicRef.current = autoAssignMic;
 
   const deleteItem = (instanceId: string) => {
     if (withoutLocked([instanceId]).length === 0) return;
