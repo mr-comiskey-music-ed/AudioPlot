@@ -223,10 +223,11 @@ challenges can reach 100%. Setups of 4+ score as before.
 - Hints on request (Hint button in Part 1 and Part 2, `planHints` / `fixHints`): the two biggest problems as
   generic one-liners ("Your mic types aren't ideal...", "Any instrument that can be plugged in should use a
   DI"), costing 5 points off that part (once per part, however many clicks; `HINT_COST`, kept as `h1` / `h2`,
-  taken before the 50% floor so it can't push a part below it), never about PA or monitors (the submit reminder covers those). Part 1 also has a Line check
+  taken off the curved score, never below the 50% start), never about PA or monitors (the submit reminder covers those). Part 1 also has a Line check
   (own ticks, not graded, kept as `l1`; unticked ones get a reminder at submit).
-- Scoring: each part (1, 2, 3) is lifted to a 50% floor (`QUIZ_FLOOR`; `CombinedResult.rawPercentage` keeps
-  the raw score, the batch view shows "raw N%"). A part that was never submitted or is empty is
+- Scoring: Parts 1 and 2 are curved from a 50% start (`QUIZ_FLOOR`): shown = 50 + raw/2, so raw 0 = 50, raw 50 = 75,
+  raw 100 = 100 (`CombinedResult.rawPercentage` keeps the raw score, the batch view shows "raw N%, curved from 50%");
+  the hint cost comes off the curved score and never goes below 50. Part 3 (teacher-scored) just has a 50% minimum. A part that was never submitted or is empty is
   "Incomplete" on the grade report: no floor, no total (`QuizGrade.incomplete`, CSV column). Second-pass
   fixes earn 75%; a Part 1 "Cabled to the snake" with the right gear patched but not carrying signal earns half.
   Scoring changes apply to every version's codes (grades are recomputed).

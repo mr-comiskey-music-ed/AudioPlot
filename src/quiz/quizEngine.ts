@@ -511,7 +511,7 @@ export interface ScoredItem {
 }
 
 export type Credit = 0 | 0.5 | 0.75 | 1;
-/** A part never scores below this (a submitted part, not an empty or missing one). */
+/** A submitted part (not an empty or missing one) starts here: raw 0% = 50, raw 50% = 75, raw 100% = 100. */
 export const QUIZ_FLOOR = 50;
 /** Percentage points a part loses when the student used the Hint button in it. */
 export const HINT_COST = 5;
@@ -521,7 +521,7 @@ export interface CombinedResult {
   items: Array<ScoredItem & { credit: Credit; partial?: boolean }>;
   earned: number;
   possible: number;
-  /** What students and teachers see: the raw score, lifted to QUIZ_FLOOR if it was lower */
+  /** What students and teachers see: the raw score curved up from QUIZ_FLOOR, minus any hint cost */
   percentage: number;
   /** The score before the hint cost and the floor */
   rawPercentage: number;
@@ -585,7 +585,7 @@ export function fixItems(r: FixResult): ScoredItem[] {
 
 /**
  * First try counts in full; anything fixed on the second pass earns 75%; a first try that got halfway earns half.
- * Using the Hint button in a part (`hinted`) costs HINT_COST points, taken before the floor, so the part
+ * Using the Hint button in a part (`hinted`) costs HINT_COST points off the curved score, so the part
  * never drops below QUIZ_FLOOR (pass `floor = false` for a part with nothing on it).
  */
 export function combineAttempts(first: ScoredItem[], second?: ScoredItem[] | null, floor = true, hinted = false): CombinedResult {
@@ -599,8 +599,10 @@ export function combineAttempts(first: ScoredItem[], second?: ScoredItem[] | nul
   const earned = items.reduce((n, i) => n + i.credit, 0);
   const raw = items.length ? Math.round((earned / items.length) * 100) : 0;
   const hintCost = hinted ? HINT_COST : 0;
-  const after = Math.max(0, raw - hintCost);
-  return { items, earned, possible: items.length, percentage: floor ? Math.max(QUIZ_FLOOR, after) : after, rawPercentage: raw, hintCost, revised: !!second };
+  // A submitted part is curved: 0% raw lands on QUIZ_FLOOR and 100% stays 100 (so 2 of 4 is 75). The hint cost comes off the curved score.
+  const curved = floor ? Math.round(QUIZ_FLOOR + (raw * (100 - QUIZ_FLOOR)) / 100) : raw;
+  const after = Math.max(floor ? QUIZ_FLOOR : 0, curved - hintCost);
+  return { items, earned, possible: items.length, percentage: after, rawPercentage: raw, hintCost, revised: !!second };
 }
 
 export type SourceStatus = 'pass' | 'partial' | 'missed';

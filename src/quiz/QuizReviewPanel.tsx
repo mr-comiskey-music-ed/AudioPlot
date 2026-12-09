@@ -104,7 +104,7 @@ const Section: React.FC<{ title: string; pct?: number | null; raw?: number; hint
           <span className="text-stone-200">
             {pct}%
             {hint ? <span className="text-stone-500 normal-case font-bold"> (hint −{hint}%)</span> : null}
-            {raw != null && raw - (hint ?? 0) < pct && <span className="text-stone-500 normal-case font-bold"> (raw {raw}%, {QUIZ_FLOOR}% minimum)</span>}
+            {raw != null && raw - (hint ?? 0) < pct && <span className="text-stone-500 normal-case font-bold"> (raw {raw}%, curved from {QUIZ_FLOOR}%)</span>}
           </span>
         )
       )}
