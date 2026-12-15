@@ -131,7 +131,7 @@ master bus → snake outputs (MAIN L/R, MON 1/2) → PA / monitors.
   1/4" runs keep their
   drooping curve.
 - `traceSignalPath` (`src/components/canvas/signalPath.ts`) highlights
-  the whole up/downstream chain for selected gear The chain is also listed as one line of cells in the middle of the console toolbar (`SignalPathStrip.tsx`, wired in `App.tsx`; off during a quiz).
+  the whole up/downstream chain for selected gear. The chain is also listed as one line of cells in the middle of the console toolbar (`SignalPathStrip.tsx`, wired in `App.tsx`; off during a quiz).
 
 ## Tasks and challenges (`src/data/challenges.ts`)
 - No task = sandbox (`SANDBOX_ID = 'sandbox'`): checks run, no grade.
