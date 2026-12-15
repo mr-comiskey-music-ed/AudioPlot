@@ -180,7 +180,7 @@ export const QuizBatchDetails: React.FC<{ grade: QuizGrade; part3?: number; onPa
 
 /** Right-hand panel while the teacher steps through quiz plots. */
 export const QuizReviewPanel: React.FC<{ grade: QuizGrade; part: 1 | 2; onPart: (p: 1 | 2) => void }> = ({ grade, part, onPart }) => (
-  <aside className="w-[340px] max-w-[42vw] shrink-0 h-full bg-stone-950/95 border-l border-white/10 flex flex-col text-stone-100 z-20">
+  <aside className="w-(--w-right-panel) shrink-0 h-full bg-stone-950/95 border-l border-white/10 flex flex-col text-stone-100 z-20">
     <div className="px-4 pt-3 pb-2 border-b border-white/10 space-y-2">
       <div className="flex items-center gap-2">
         <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/30 text-purple-300 flex items-center justify-center shrink-0">

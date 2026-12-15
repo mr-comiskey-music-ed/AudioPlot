@@ -269,7 +269,7 @@ export const QuizPanel: React.FC<QuizPanelProps> = (props) => {
   return (
     <aside
       id="quiz-panel"
-      className="w-[340px] max-w-[42vw] shrink-0 h-full bg-stone-950/95 border-l border-white/10 flex flex-col text-stone-100 select-none z-20"
+      className="w-(--w-right-panel) shrink-0 h-full bg-stone-950/95 border-l border-white/10 flex flex-col text-stone-100 select-none z-20"
     >
       <div className="px-4 pt-3 pb-2 border-b border-white/10">
         <div className="flex items-center gap-2">

@@ -375,6 +375,9 @@ Format is frozen: changing keys, defaults, or the hash breaks old codes.
   `btn-quiz-start`, `btn-quiz-submit-plan`, `btn-quiz-reveal-plan`, `btn-quiz-start-fix`,
   `quiz-mixer-hint`, `btn-quiz-view-1` / `-2`. The bouncing hint needs `{force: true}` to click.
 
+- Side-panel widths (`--w-left-panel`, `--w-right-panel`, `--w-grading-panel` in `src/index.css`) scale with the screen so the
+  plot keeps its room on Chromebooks (1366px: left 246, right 328, grading 355). Use these, not fixed widths, for new panels.
+
 ## Working style
 Start from the teaching goal, then shape features around it. Suggest
 ideas and angles before building. Ask before big changes.

@@ -162,7 +162,7 @@ export const GradingPanel: React.FC<GradingPanelProps> = ({
   return (
     <aside
       id="grading-rubric-panel"
-      className="w-84 md:w-96 bg-black/80 backdrop-blur-2xl border-l border-white/10 flex flex-col h-full text-stone-200 select-none shadow-2xl z-20 shrink-0 relative transition-all"
+      className="w-(--w-grading-panel) bg-black/80 backdrop-blur-2xl border-l border-white/10 flex flex-col h-full text-stone-200 select-none shadow-2xl z-20 shrink-0 relative transition-all"
     >
       {/* Header */}
       <div className="p-3 border-b border-white/10 bg-black/30 backdrop-blur-md flex items-center justify-between">

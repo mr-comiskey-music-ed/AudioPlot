@@ -199,7 +199,7 @@ export const GearPalette: React.FC<GearPaletteProps> = ({
   return (
     <aside
       id="gear-palette-drawer"
-      className="w-72 lg:w-80 bg-black/80 backdrop-blur-2xl border-r border-white/10 flex flex-col h-full text-stone-200 select-none shadow-2xl z-20 shrink-0 relative transition-all"
+      className="w-(--w-left-panel) bg-black/80 backdrop-blur-2xl border-r border-white/10 flex flex-col h-full text-stone-200 select-none shadow-2xl z-20 shrink-0 relative transition-all"
     >
       {/* Cable Instructions Overlay Pop-up Box */}
       {renderCableInstructionsBox()}

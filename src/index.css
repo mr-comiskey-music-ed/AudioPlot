@@ -12,6 +12,14 @@
  *   sky/blue/cyan/indigo -> slate blue (values, 1/4" cables, Share)
  *   purple/fuchsia/violet -> rust (Stage, Learn)  emerald/teal/green/lime -> olive (working / passed)
  */
+/* Side-panel widths scale with the screen so the plot keeps the room (Chromebooks are ~1366px wide):
+   at 1366px: left 246, right 328, grading 355 (was 320 / 340 / 384). Full size on big monitors. */
+:root {
+  --w-left-panel: clamp(220px, 18vw, 320px);
+  --w-right-panel: clamp(280px, 24vw, 340px);
+  --w-grading-panel: clamp(290px, 26vw, 384px);
+}
+
 @theme {
   --font-sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, Consolas, monospace;
