@@ -44,6 +44,8 @@ interface MixerConsoleProps {
   masterBus?: MasterBusState;
   onUpdateMasterBus?: (updates: Partial<MasterBusState>) => void;
   isCollapsed?: boolean;
+  /** Optional content for the empty middle of the toolbar (the signal-path strip). */
+  headerCenter?: React.ReactNode;
   onToggleCollapse?: () => void;
   /** Quiz Part 2: a bouncing bubble pointing at the (closed) mixer, so students remember it is there */
   showHint?: boolean;
@@ -302,6 +304,7 @@ export const MixerConsole: React.FC<MixerConsoleProps> = ({
   masterBus,
   onUpdateMasterBus,
   isCollapsed: propIsCollapsed,
+  headerCenter,
   onToggleCollapse,
   showHint,
 }) => {
@@ -458,6 +461,8 @@ export const MixerConsole: React.FC<MixerConsoleProps> = ({
             Console / Mixer
           </span>
         </div>
+
+        {headerCenter ?? <div className="flex-1" />}
 
         <div className="flex items-center gap-2">
           {/* Oscilloscope Toggle Button */}

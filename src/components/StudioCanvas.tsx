@@ -28,13 +28,13 @@ import { CableLayer } from './canvas/CableLayer';
 import { GearItemNode } from './canvas/GearItemNode';
 import { CanvasInspector } from './canvas/CanvasInspector';
 import { traceSignalPath, HighlightedSignalPath } from './canvas/signalPath';
-import { SignalFlowHUD } from './canvas/SignalFlowHUD';
 import { quietToast, useQuietChecks } from '../quiz/quietChecks';
 import { getWorld, StageSize } from './canvas/stageGeometry';
 import { PaZoneOverlay } from './canvas/PaZoneOverlay';
 import { StageSizeControl } from './canvas/StageSizeControl';
 
 interface StudioCanvasProps {
+  isHighlightSignalPathEnabled: boolean;
   environment: EnvironmentMode;
   placedGear: PlacedGear[];
   onUpdateGear: (updated: PlacedGear[], options?: { coalesce?: boolean; action?: string }) => void;
@@ -94,6 +94,7 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
   onBatchUpdate,
   selectedItemId,
   onSelectItem,
+  isHighlightSignalPathEnabled,
   onOpenPaletteDrawer,
   isPaletteCollapsed = false,
   activeCableTool: activeCableToolProp,
@@ -119,8 +120,7 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
   const [marqueeBox, setMarqueeBox] = useState<MarqueeBoxState | null>(null);
   const hasMarqueeMovedRef = useRef(false);
 
-  // Signal Path Highlighting state & calculation
-  const [isHighlightSignalPathEnabled, setIsHighlightSignalPathEnabled] = useState(true);
+  // Signal Path Highlighting: the on/off switch lives in App (the path strip in the console toolbar owns the button)
 
   const highlightedSignalPath = React.useMemo(() => {
     if (!selectedItemId) return null;
@@ -1821,17 +1821,6 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
         isXlrHighlighted={isXlrErrorHighlighted}
         isQuarterInchHighlighted={isQuarterInchErrorHighlighted}
       />
-
-      {/* Signal Flow Path Tracing HUD (not during a quiz: it explains what is wrong) */}
-      {!quietChecks && <SignalFlowHUD
-        highlightedPath={highlightedSignalPath}
-        isHighlightEnabled={isHighlightSignalPathEnabled}
-        onToggleHighlight={() => setIsHighlightSignalPathEnabled((prev) => !prev)}
-        onSelectGear={onSelectItem}
-        onUpdateChannel={onUpdateChannel}
-        mixerChannels={mixerChannels}
-        placedGear={placedGear}
-      />}
 
       {/* Multi-Selection Status Pill */}
       {selectedItemIds.length > 1 && !marqueeBox && !draggingId && (

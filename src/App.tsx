@@ -24,6 +24,8 @@ import { StudioHeader } from './components/StudioHeader';
 import { GearPalette } from './components/GearPalette';
 import { StudioCanvas } from './components/StudioCanvas';
 import { MixerConsole } from './components/MixerConsole';
+import { SignalPathStrip } from './components/SignalPathStrip';
+import { traceSignalPath } from './components/canvas/signalPath';
 import { GradingPanel } from './components/GradingPanel';
 import { ShareSubmitModal } from './components/ShareSubmitModal';
 import { ModeSwitchModal } from './components/ModeSwitchModal';
@@ -767,6 +769,13 @@ export default function App() {
     };
   }, [handleToggleAudio]);
 
+  // Signal path for the selected gear: drawn on the plot, and listed as a strip in the console toolbar
+  const [isSignalHighlightOn, setIsSignalHighlightOn] = useState(true);
+  const signalPath = useMemo(
+    () => (selectedItemId ? traceSignalPath(selectedItemId, placedGear, connections, mixerChannels, environment) : null),
+    [selectedItemId, placedGear, connections, mixerChannels, environment]
+  );
+
   // Preload audio and clean up on unmount
   useEffect(() => {
     // Attempt preload
@@ -1396,6 +1405,7 @@ export default function App() {
             onBatchUpdate={setBatchState}
             selectedItemId={selectedItemId}
             onSelectItem={setSelectedItemId}
+            isHighlightSignalPathEnabled={isSignalHighlightOn}
             onOpenPaletteDrawer={() => setIsPaletteCollapsed(false)}
             isPaletteCollapsed={isPaletteCollapsed}
             activeCableTool={activeCableTool}
@@ -1529,6 +1539,20 @@ export default function App() {
           setIsMixerCollapsed((prev) => !prev);
         }}
         showHint={quizMixerHint && quizRec?.ph === 'fix'}
+        headerCenter={
+          // Not during a quiz: the path explains what is wrong.
+          quizRec === null ? (
+            <SignalPathStrip
+              path={signalPath}
+              isHighlightEnabled={isSignalHighlightOn}
+              onToggleHighlight={() => setIsSignalHighlightOn((prev) => !prev)}
+              onSelectGear={setSelectedItemId}
+              onUpdateChannel={handleUpdateChannel}
+              mixerChannels={mixerChannels}
+              placedGear={placedGear}
+            />
+          ) : undefined
+        }
       />
 
       {/* Guided Walkthrough / Interactive Tour */}
