@@ -411,7 +411,7 @@ export const ChannelOscilloscopeViewer: React.FC<ChannelOscilloscopeViewerProps>
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="text-[9px] text-stone-400 capitalize bg-white/5 px-1.5 py-0.5 rounded">
+                        <span className="text-[10px] text-stone-400 capitalize bg-white/5 px-1.5 py-0.5 rounded">
                           {item.category}
                         </span>
                       </div>

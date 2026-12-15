@@ -138,9 +138,9 @@ const GainTrimKnob: React.FC<GainTrimKnobProps> = ({ value = 50, onChange }) => 
       onMouseLeave={() => setIsHovered(false)}
       title={`Preamp Trim: ${dbText} (Drag up/down to adjust gain staging, double click to reset to 0.0 dB)`}
     >
-      <div className="w-full flex justify-center items-center h-3 text-[8px] font-bold uppercase mb-0.5">
+      <div className="w-full flex justify-center items-center h-3 text-[10px] font-bold uppercase mb-0.5">
         {isInteracting ? (
-          <span className={`font-mono text-[8px] font-black ${isHot ? 'text-rose-400' : 'text-emerald-400'}`}>
+          <span className={`font-mono text-[10px] font-black ${isHot ? 'text-rose-400' : 'text-emerald-400'}`}>
             {dbText}
           </span>
         ) : (
@@ -256,9 +256,9 @@ const PanKnob: React.FC<PanKnobProps> = ({ value, onChange }) => {
       onMouseLeave={() => setIsHovered(false)}
       title={`Pan: ${value === 0 ? 'Center (12 o\'clock)' : value < 0 ? `Left ${Math.abs(value)}` : `Right ${value}`} (Drag up/down or double click to center)`}
     >
-      <div className="w-full flex justify-center items-center h-3 text-[8px] font-bold uppercase mb-0.5">
+      <div className="w-full flex justify-center items-center h-3 text-[10px] font-bold uppercase mb-0.5">
         {isInteracting ? (
-          <span className={`font-mono text-[8px] font-black ${labelColor}`}>{label}</span>
+          <span className={`font-mono text-[10px] font-black ${labelColor}`}>{label}</span>
         ) : (
           <span className="text-stone-400">PAN</span>
         )}
@@ -436,7 +436,7 @@ export const MixerConsole: React.FC<MixerConsoleProps> = ({
         <div
           id="quiz-mixer-hint"
           onClick={() => setIsCollapsed(false)}
-          className="absolute right-1 bottom-full mb-3 z-40 cursor-pointer animate-bounce"
+          className="absolute right-1 bottom-full mb-3 z-40 cursor-pointer animate-nudge"
         >
           {/* One shape: the tail is a rotated square of the same color, tucked into the box so only a clean point shows, centered over the expand button */}
           <div className="relative max-w-[240px] rounded-2xl rounded-br-lg bg-amber-400 text-stone-950 px-3.5 py-2 text-[12.5px] font-bold leading-snug shadow-xl shadow-black/40">
@@ -516,7 +516,7 @@ export const MixerConsole: React.FC<MixerConsoleProps> = ({
 
       {/* Expanded Console View (Oscilloscope Inspector + 8-Channel Hardware Strips) */}
       {!isCollapsed && (
-        <div className="p-3 space-y-3 max-h-[85vh] overflow-y-auto">
+        <div className="p-3 space-y-3 max-h-[48vh] overflow-y-auto">
           {/* Top Section: Real-Time Oscilloscope & Signal Flow Inspector for Selected Channel */}
           {showOscilloscopeDeck && (
             <ChannelOscilloscopeViewer
@@ -563,7 +563,7 @@ export const MixerConsole: React.FC<MixerConsoleProps> = ({
                     key={ch.channelNumber}
                     id={`channel-strip-${ch.channelNumber}`}
                     onClick={() => setSelectedChannelNumber(ch.channelNumber)}
-                    className={`w-28 border rounded-2xl p-2.5 flex flex-col items-center justify-between shadow-inner relative transition-all backdrop-blur-lg cursor-pointer ${
+                    className={`w-28 border rounded-2xl p-2.5 [@media(max-height:800px)]:p-1.5 flex flex-col items-center justify-between shadow-inner relative transition-all backdrop-blur-lg cursor-pointer ${
                       isSelected
                         ? 'ring-2 ring-emerald-400 border-emerald-400 bg-emerald-500/[0.08] shadow-[0_0_12px_rgba(129,161,113,0.2)]'
                         : assignedGear
@@ -638,7 +638,7 @@ export const MixerConsole: React.FC<MixerConsoleProps> = ({
                           e.stopPropagation();
                           onUpdateChannel(ch.channelNumber, { phantomPower: !ch.phantomPower });
                         }}
-                        className={`px-2.5 py-0.5 rounded-full text-[9px] font-black border transition-all flex items-center gap-1 backdrop-blur-md cursor-pointer ${
+                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border transition-all flex items-center gap-1 backdrop-blur-md cursor-pointer ${
                           ch.phantomPower
                             ? 'bg-rose-500/20 border-rose-500/40 text-rose-300 shadow-[0_0_8px_rgba(217,96,74,0.4)] font-bold'
                             : 'bg-white/5 border-white/10 text-stone-400 hover:text-stone-200'
@@ -664,7 +664,7 @@ export const MixerConsole: React.FC<MixerConsoleProps> = ({
                           e.stopPropagation();
                           onUpdateChannel(ch.channelNumber, { muted: !ch.muted });
                         }}
-                        className={`flex-1 py-0.5 rounded-md text-[9px] font-black border transition-all backdrop-blur-md cursor-pointer ${
+                        className={`flex-1 py-0.5 rounded-md text-[10px] font-black border transition-all backdrop-blur-md cursor-pointer ${
                           ch.muted
                             ? 'bg-rose-500 border-rose-400 text-stone-950 shadow-sm shadow-rose-950/50'
                             : 'bg-white/5 border-white/10 text-stone-400 hover:text-stone-200'
@@ -679,7 +679,7 @@ export const MixerConsole: React.FC<MixerConsoleProps> = ({
                           e.stopPropagation();
                           onUpdateChannel(ch.channelNumber, { solo: !ch.solo });
                         }}
-                        className={`flex-1 py-0.5 rounded-md text-[9px] font-black border transition-all backdrop-blur-md cursor-pointer ${
+                        className={`flex-1 py-0.5 rounded-md text-[10px] font-black border transition-all backdrop-blur-md cursor-pointer ${
                           ch.solo
                             ? 'bg-amber-400 border-amber-300 text-stone-950 shadow-sm shadow-amber-950/60 ring-1 ring-amber-300/50 animate-pulse'
                             : 'bg-white/5 border-white/10 text-stone-400 hover:text-amber-300'
@@ -692,10 +692,10 @@ export const MixerConsole: React.FC<MixerConsoleProps> = ({
 
                     {/* Fader & VU Meter Section with Decibel Readout */}
                     <div className="flex flex-col items-center w-full my-1" onClick={(e) => e.stopPropagation()}>
-                      <span className="text-[8px] font-mono font-bold text-stone-300 mb-0.5" title="Decibel Output Level">
+                      <span className="text-[10px] font-mono font-bold text-stone-300 mb-0.5" title="Decibel Output Level">
                         {faderToDb(localFaders[ch.channelNumber] !== undefined ? localFaders[ch.channelNumber] : ch.fader)}
                       </span>
-                      <div className="flex items-center gap-2 h-20">
+                      <div className="flex items-center gap-2 h-20 [@media(max-height:800px)]:h-14">
                         {/* Vertical Fader (Default 75 = 0.0 dB, Range -∞ to +6dB) */}
                         <input
                           type="range"
@@ -716,12 +716,12 @@ export const MixerConsole: React.FC<MixerConsoleProps> = ({
                             });
                           }}
                           onDoubleClick={() => onUpdateChannel(ch.channelNumber, { fader: 75 })}
-                          className="h-20 w-3 channel-fader cursor-pointer [writing-mode:vertical-lr] [direction:rtl]"
+                          className="h-20 [@media(max-height:800px)]:h-14 w-3 channel-fader cursor-pointer [writing-mode:vertical-lr] [direction:rtl]"
                           title={`Fader: ${faderToDb(localFaders[ch.channelNumber] !== undefined ? localFaders[ch.channelNumber] : ch.fader)} (Double click to reset to 0.0 dB)`}
                         />
 
                         {/* Dynamic LED VU Meter */}
-                        <div className="flex flex-col-reverse gap-0.5 h-20 w-2.5 bg-black/50 p-0.5 rounded-md border border-white/10 backdrop-blur-xs">
+                        <div className="flex flex-col-reverse gap-0.5 h-20 [@media(max-height:800px)]:h-14 w-2.5 bg-black/50 p-0.5 rounded-md border border-white/10 backdrop-blur-xs">
                           {Array.from({ length: meterSegments }).map((_, idx) => {
                             const isLit = idx < activeSegments;
                             const isRed = idx >= meterSegments - 1;
@@ -762,7 +762,7 @@ export const MixerConsole: React.FC<MixerConsoleProps> = ({
                   <div className="flex items-center justify-center gap-1">
                     <span className="text-[12px] font-black text-emerald-400 tracking-wider">MASTER</span>
                   </div>
-                  <div className="text-[8.5px] text-stone-400 mt-0.5">Main Outs (L/R)</div>
+                  <div className="text-[10px] text-stone-400 mt-0.5">Main Outs (L/R)</div>
                 </div>
 
                 {/* Master Fader + Integrated Stereo Mix Meter */}
@@ -770,7 +770,7 @@ export const MixerConsole: React.FC<MixerConsoleProps> = ({
                   <div className="flex items-center justify-between gap-2 w-full px-1 mb-1.5">
                     {/* Fader level label centered above fader column */}
                     <div className="flex-1 flex justify-center">
-                      <span className="text-[9px] font-mono font-bold text-emerald-400">
+                      <span className="text-[10px] font-mono font-bold text-emerald-400">
                         {faderToDb(localMasterFader !== null ? localMasterFader : effectiveMaster.fader)}
                       </span>
                     </div>
@@ -778,7 +778,7 @@ export const MixerConsole: React.FC<MixerConsoleProps> = ({
                     <div className="flex-1" />
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 h-34 w-full px-1">
+                  <div className="flex items-center justify-between gap-2 h-34 [@media(max-height:800px)]:h-24 w-full px-1">
                     {/* Vertical Master Fader column */}
                     <div className="flex-1 flex flex-col items-center h-full justify-center">
                       <input
@@ -798,7 +798,7 @@ export const MixerConsole: React.FC<MixerConsoleProps> = ({
                           setLocalMasterFader(null);
                         }}
                         onDoubleClick={() => handleUpdateMaster({ fader: 75 })}
-                        className="h-32 w-4 master-fader cursor-pointer [writing-mode:vertical-lr] [direction:rtl] select-none"
+                        className="h-32 [@media(max-height:800px)]:h-24 w-4 master-fader cursor-pointer [writing-mode:vertical-lr] [direction:rtl] select-none"
                         title={`Master Output Fader: ${faderToDb(localMasterFader !== null ? localMasterFader : effectiveMaster.fader)} (Double click to reset to 0.0 dB)`}
                       />
                     </div>
@@ -817,7 +817,7 @@ export const MixerConsole: React.FC<MixerConsoleProps> = ({
                 {/* Live Master Output Status Badge */}
                 <div className="w-full text-center mt-1">
                   <span
-                    className={`text-[8.5px] font-bold uppercase tracking-wider ${
+                    className={`text-[10px] font-bold uppercase tracking-wider ${
                       effectiveMaster.muted
                         ? 'text-rose-400 font-black'
                         : effectiveMaster.dim

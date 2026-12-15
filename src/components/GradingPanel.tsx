@@ -127,7 +127,7 @@ export const GradingPanel: React.FC<GradingPanelProps> = ({
               }`}
             >
               {isSandbox ? (
-                <span className="text-[8px] font-black uppercase leading-tight text-center">Not<br />graded</span>
+                <span className="text-[10px] font-black uppercase leading-tight text-center">Not<br />graded</span>
               ) : (
                 <span className="text-[12px] font-black tracking-tight leading-none">{evaluation.percentage}%</span>
               )}
@@ -150,9 +150,9 @@ export const GradingPanel: React.FC<GradingPanelProps> = ({
         </div>
 
         {/* Vertically Re-Centered Progress Bar Text across the entire vertical height */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div className="absolute inset-0 flex items-end justify-center pb-16 pointer-events-none">
           <span className="rotate-90 whitespace-nowrap text-xs font-black uppercase tracking-widest text-stone-400 group-hover:text-stone-100 transition-colors">
-            {isSandbox ? 'Sandbox · Not Graded · Signal Map' : 'Progress & Signal Map'}
+            {isSandbox ? 'Signal Map' : 'Progress · Signal Map'}
           </span>
         </div>
       </div>
@@ -339,7 +339,7 @@ export const GradingPanel: React.FC<GradingPanelProps> = ({
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         {isNA && (
-                          <span className="text-[9px] font-black uppercase tracking-wider text-stone-400 bg-white/5 border border-white/10 px-1.5 py-0.5 rounded-md">
+                          <span className="text-[10px] font-black uppercase tracking-wider text-stone-400 bg-white/5 border border-white/10 px-1.5 py-0.5 rounded-md">
                             N/A
                           </span>
                         )}

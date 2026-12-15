@@ -90,7 +90,7 @@ export const ChallengeModal: React.FC<ChallengeModalProps> = ({
           <div>
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <span
-                className={`text-[9px] px-2 py-0.5 rounded-md font-black uppercase tracking-wider flex items-center gap-1 ${
+                className={`text-[10px] px-2 py-0.5 rounded-md font-black uppercase tracking-wider flex items-center gap-1 ${
                   isStudio
                     ? 'bg-orange-500/20 text-orange-300 border border-orange-500/40'
                     : 'bg-blue-500/20 text-blue-300 border border-blue-500/40'
@@ -100,12 +100,12 @@ export const ChallengeModal: React.FC<ChallengeModalProps> = ({
                 {isStudio ? 'Studio' : 'Live Stage'}
               </span>
               {isDone && (
-                <span className="text-[9px] px-2 py-0.5 rounded-md font-black uppercase tracking-wider flex items-center gap-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                <span className="text-[10px] px-2 py-0.5 rounded-md font-black uppercase tracking-wider flex items-center gap-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                   <CheckCircle2 className="w-2.5 h-2.5" /> Completed
                 </span>
               )}
               {isAssigned && (
-                <span className="text-[9px] px-2 py-0.5 rounded-md font-black uppercase tracking-wider flex items-center gap-1 bg-sky-500/20 text-sky-300 border border-sky-400/50">
+                <span className="text-[10px] px-2 py-0.5 rounded-md font-black uppercase tracking-wider flex items-center gap-1 bg-sky-500/20 text-sky-300 border border-sky-400/50">
                   <GraduationCap className="w-2.5 h-2.5" /> Assigned by your teacher
                 </span>
               )}

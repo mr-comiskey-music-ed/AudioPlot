@@ -193,7 +193,7 @@ export const SignalFlowMap: React.FC<SignalFlowMapProps> = ({
           <div>
             <h3 className="text-xs font-black uppercase tracking-wider text-stone-100 flex items-center gap-1.5">
               <span>Signal Flow Map</span>
-              <span className="text-[9px] font-bold px-1.5 py-0.2 bg-white/10 text-stone-300 rounded-md border border-white/10">
+              <span className="text-[10px] font-bold px-1.5 py-0.2 bg-white/10 text-stone-300 rounded-md border border-white/10">
                 CH {activeChannel.channelNumber}
               </span>
             </h3>
@@ -230,9 +230,9 @@ export const SignalFlowMap: React.FC<SignalFlowMapProps> = ({
 
       {/* Channel Strip Selector Tabs */}
       <div>
-        <div className="text-[9px] font-black uppercase tracking-wider text-stone-400 mb-1.5 flex items-center justify-between">
+        <div className="text-[10px] font-black uppercase tracking-wider text-stone-400 mb-1.5 flex items-center justify-between">
           <span>Select Mixer Channel Strip</span>
-          <span className="text-stone-400 text-[9px]">8 Console Channels</span>
+          <span className="text-stone-400 text-[10px]">8 Console Channels</span>
         </div>
         <div className="grid grid-cols-4 gap-1.5">
           {channels.slice(0, 8).map((ch) => {
@@ -268,7 +268,7 @@ export const SignalFlowMap: React.FC<SignalFlowMapProps> = ({
                     }`}
                   />
                 </div>
-                <span className="text-[9px] font-medium text-stone-400 truncate mt-0.5">
+                <span className="text-[10px] font-medium text-stone-400 truncate mt-0.5">
                   {chDef ? chDef.name : 'Unpatched'}
                 </span>
               </button>
@@ -314,15 +314,15 @@ export const SignalFlowMap: React.FC<SignalFlowMapProps> = ({
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between">
-              <span className="text-[9px] font-black uppercase tracking-wider text-indigo-300">
+              <span className="text-[10px] font-black uppercase tracking-wider text-indigo-300">
                 1. Sound Source / Instrument
               </span>
               {instrumentGear ? (
-                <span className="text-[9px] font-bold text-emerald-400 flex items-center gap-1">
+                <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3" /> Ready
                 </span>
               ) : (
-                <span className="text-[9px] font-bold text-amber-400 flex items-center gap-1">
+                <span className="text-[10px] font-bold text-amber-400 flex items-center gap-1">
                   <AlertCircle className="w-3 h-3" /> None
                 </span>
               )}
@@ -370,15 +370,15 @@ export const SignalFlowMap: React.FC<SignalFlowMapProps> = ({
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between">
-              <span className="text-[9px] font-black uppercase tracking-wider text-sky-300">
+              <span className="text-[10px] font-black uppercase tracking-wider text-sky-300">
                 2. Transducer / Direct Box
               </span>
               {assignedDef?.requiresPhantomPower && (
                 <span
-                  className={`text-[9px] font-black px-1.5 py-0.2 rounded border ${
+                  className={`text-[10px] font-black px-1.5 py-0.2 rounded border ${
                     activeChannel.phantomPower
                       ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                      : 'bg-rose-500/20 text-rose-300 border-rose-500/50 animate-bounce'
+                      : 'bg-rose-500/20 text-rose-300 border-rose-500/50 animate-nudge'
                   }`}
                 >
                   +48V {activeChannel.phantomPower ? 'ENGAGED' : 'REQUIRED'}
@@ -393,17 +393,17 @@ export const SignalFlowMap: React.FC<SignalFlowMapProps> = ({
             {/* Mic Placement / Latch / Amp Info */}
             <div className="text-[10px] text-stone-300 mt-0.5 flex items-center gap-1.5 flex-wrap">
               {assignedGear?.micPlacement && (
-                <span className="bg-white/10 px-1.5 py-0.2 rounded text-stone-300 text-[9px]">
+                <span className="bg-white/10 px-1.5 py-0.2 rounded text-stone-300 text-[10px]">
                   Placement: {getPlacementLabel(assignedGear.micPlacement, placedGear.find((g) => g.instanceId === assignedGear.latchedSourceInstanceId)?.gearId ?? assignedGear.latchedSourceInstanceId)}
                 </span>
               )}
               {intermediateAmpGear && ampDef && (
-                <span className="bg-amber-500/20 text-amber-200 border border-amber-500/30 px-1.5 py-0.2 rounded text-[9px]">
+                <span className="bg-amber-500/20 text-amber-200 border border-amber-500/30 px-1.5 py-0.2 rounded text-[10px]">
                   Via {ampDef.name}
                 </span>
               )}
               {diGear && (
-                <span className="bg-emerald-500/20 text-emerald-200 border border-emerald-500/30 px-1.5 py-0.2 rounded text-[9px]">
+                <span className="bg-emerald-500/20 text-emerald-200 border border-emerald-500/30 px-1.5 py-0.2 rounded text-[10px]">
                   DI Balanced Output
                 </span>
               )}
@@ -422,10 +422,10 @@ export const SignalFlowMap: React.FC<SignalFlowMapProps> = ({
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between">
-              <span className="text-[9px] font-black uppercase tracking-wider text-orange-300">
+              <span className="text-[10px] font-black uppercase tracking-wider text-orange-300">
                 3. Interconnect & Stage Snake
               </span>
-              <span className="text-[9px] font-bold text-stone-400">
+              <span className="text-[10px] font-bold text-stone-400">
                 {snakeBox ? '8ch Stage Snake' : 'Direct Patch'}
               </span>
             </div>
@@ -437,7 +437,7 @@ export const SignalFlowMap: React.FC<SignalFlowMapProps> = ({
             <div className="text-[10px] text-stone-400 mt-0.5 flex items-center gap-2 flex-wrap">
               <span>{intermediateAmpGear || diGear ? '1/4" TS -> XLR Drop' : 'Standard 3-Pin Balanced XLR'}</span>
               {snakeBox && (
-                <span className="text-stone-300 bg-white/10 px-1 py-0.2 rounded text-[9px]">
+                <span className="text-stone-300 bg-white/10 px-1 py-0.2 rounded text-[10px]">
                   Snake In #{activeChannel.channelNumber}
                 </span>
               )}
@@ -466,21 +466,21 @@ export const SignalFlowMap: React.FC<SignalFlowMapProps> = ({
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between">
-              <span className="text-[9px] font-black uppercase tracking-wider text-emerald-300">
+              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-300">
                 4. Console Channel Strip
               </span>
               <div className="flex items-center gap-1">
                 {activeChannel.solo && (
-                  <span className="text-[9px] font-black px-1 py-0.2 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded">
+                  <span className="text-[10px] font-black px-1 py-0.2 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded">
                     SOLO
                   </span>
                 )}
                 {activeChannel.muted ? (
-                  <span className="text-[9px] font-black px-1 py-0.2 bg-rose-500/20 text-rose-300 border border-rose-500/40 rounded flex items-center gap-0.5">
+                  <span className="text-[10px] font-black px-1 py-0.2 bg-rose-500/20 text-rose-300 border border-rose-500/40 rounded flex items-center gap-0.5">
                     <VolumeX className="w-2.5 h-2.5" /> MUTED
                   </span>
                 ) : (
-                  <span className="text-[9px] font-black px-1 py-0.2 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded flex items-center gap-0.5">
+                  <span className="text-[10px] font-black px-1 py-0.2 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded flex items-center gap-0.5">
                     <Volume2 className="w-2.5 h-2.5" /> LIVE
                   </span>
                 )}
@@ -560,10 +560,10 @@ export const SignalFlowMap: React.FC<SignalFlowMapProps> = ({
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between">
-              <span className="text-[9px] font-black uppercase tracking-wider text-purple-300">
+              <span className="text-[10px] font-black uppercase tracking-wider text-purple-300">
                 5. Output Destinations
               </span>
-              <span className="text-[9px] font-bold text-stone-400">
+              <span className="text-[10px] font-bold text-stone-400">
                 {isLive ? 'FOH & Stage Wedges' : 'Studio Nearfields & Cues'}
               </span>
             </div>
@@ -575,10 +575,10 @@ export const SignalFlowMap: React.FC<SignalFlowMapProps> = ({
             </div>
 
             <div className="text-[10px] text-stone-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
-              <span className="bg-white/10 px-1.5 py-0.2 rounded text-[9px] text-stone-300">
+              <span className="bg-white/10 px-1.5 py-0.2 rounded text-[10px] text-stone-300">
                 Master Stereo Bus (L/R)
               </span>
-              <span className="bg-white/10 px-1.5 py-0.2 rounded text-[9px] text-stone-300">
+              <span className="bg-white/10 px-1.5 py-0.2 rounded text-[10px] text-stone-300">
                 Aux Monitor 1/2
               </span>
             </div>

@@ -40,7 +40,8 @@ export const SignalFlowHUD: React.FC<SignalFlowHUDProps> = ({
   mixerChannels,
   placedGear,
 }) => {
-  const [isExpanded, setIsExpanded] = useState(true);
+  // Starts as a one-line strip so it does not cover the plot; students open the step-by-step path when they want it.
+  const [isExpanded, setIsExpanded] = useState(false);
 
   if (!highlightedPath) return null;
 
@@ -172,7 +173,7 @@ export const SignalFlowHUD: React.FC<SignalFlowHUDProps> = ({
                       title={node.statusText || node.label}
                     >
                       {/* Step Stage Number Badge */}
-                      <span className="w-3.5 h-3.5 rounded-full bg-black/50 border border-white/20 flex items-center justify-center text-[9px] font-mono font-bold text-cyan-400 shrink-0">
+                      <span className="w-3.5 h-3.5 rounded-full bg-black/50 border border-white/20 flex items-center justify-center text-[10px] font-mono font-bold text-cyan-400 shrink-0">
                         {idx + 1}
                       </span>
 
@@ -181,7 +182,7 @@ export const SignalFlowHUD: React.FC<SignalFlowHUDProps> = ({
                           <span>{node.label}</span>
                         </div>
                         {node.subLabel && (
-                          <div className="text-[8px] text-stone-400 font-mono truncate max-w-[120px]">
+                          <div className="text-[10px] text-stone-400 font-mono truncate max-w-[120px]">
                             {node.subLabel}
                           </div>
                         )}

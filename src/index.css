@@ -114,6 +114,24 @@
   }
 }
 
+/*
+ * Touch targets: small buttons in the header, side panels and mixer get an invisible 30px hit area
+ * (no layout change, so the plot keeps its room). The :where() keeps specificity at zero so any
+ * utility (absolute, fixed...) still wins.
+ */
+@layer base {
+  :where(header, aside, footer) button { position: relative; }
+  :where(header, aside, footer) button::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 30px);
+    height: max(100%, 30px);
+    transform: translate(-50%, -50%);
+  }
+}
+
 /* Realistic Console Faders */
 .channel-fader {
   -webkit-appearance: none;
@@ -190,6 +208,18 @@
   100% {
     stroke-dashoffset: 0;
   }
+}
+
+/* Attention nudge: a small ease-out lift (replaces the springy Tailwind bounce). */
+@keyframes attentionNudge {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-4px); }
+}
+.animate-nudge {
+  animation: attentionNudge 1.6s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-nudge { animation: none; }
 }
 
 .animate-signal-flow {

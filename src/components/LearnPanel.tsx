@@ -130,7 +130,7 @@ export const LearnPanel: React.FC<LearnPanelProps> = ({
             );
           })}
         </div>
-        <div className="flex text-[9px] font-bold uppercase tracking-wider text-stone-500 mt-1">
+        <div className="flex text-[10px] font-bold uppercase tracking-wider text-stone-500 mt-1">
           <span className="flex items-center gap-1" style={{ flex: FIRST_LIVE }}>
             <Mic2 className="w-3 h-3" /> Studio
           </span>

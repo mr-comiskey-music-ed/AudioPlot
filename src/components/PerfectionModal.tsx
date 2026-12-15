@@ -44,7 +44,7 @@ export const PerfectionModal: React.FC<PerfectionModalProps> = ({
         </button>
 
         {/* Golden Trophy Icon Badge */}
-        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-stone-950 shadow-xl shadow-amber-950/50 mb-3 animate-bounce">
+        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-stone-950 shadow-xl shadow-amber-950/50 mb-3 animate-nudge">
           <Trophy className="w-8 h-8 fill-current" />
         </div>
 

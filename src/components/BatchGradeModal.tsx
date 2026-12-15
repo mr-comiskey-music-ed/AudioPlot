@@ -274,14 +274,14 @@ export const BatchGradeModal: React.FC<BatchGradeModalProps> = ({
                             {e.project.studentName || 'Unnamed student'}
                             {e.project.learnDone && (
                               <span
-                                className="text-[9px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-1.5 rounded-full shrink-0"
+                                className="text-[10px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-1.5 rounded-full shrink-0"
                                 title="This student finished Learn"
                               >
                                 Learn done
                               </span>
                             )}
                             {e.hasMultipleSubmissions && (
-                              <span className="text-[9px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-1.5 rounded-full shrink-0">
+                              <span className="text-[10px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-1.5 rounded-full shrink-0">
                                 multiple codes
                               </span>
                             )}

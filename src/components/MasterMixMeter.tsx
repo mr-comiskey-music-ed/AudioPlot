@@ -125,7 +125,7 @@ export const MasterMixMeter: React.FC<MasterMixMeterProps> = ({
   const renderMeterLadder = (channelName: 'L' | 'R', peakVal: number, peakHoldVal: number) => {
     return (
       <div className="flex flex-col items-center">
-        <span className="text-[8.5px] font-black text-stone-300 font-mono mb-1">{channelName}</span>
+        <span className="text-[10px] font-black text-stone-300 font-mono mb-1">{channelName}</span>
         <div className="flex flex-col-reverse gap-[2px] h-32 w-3.5 bg-black/80 p-[2px] rounded-md border border-white/10 shadow-inner relative">
           {Array.from({ length: SEGMENT_COUNT }).map((_, idx) => {
             const ratio = (idx + 1) / SEGMENT_COUNT;
@@ -172,7 +172,7 @@ export const MasterMixMeter: React.FC<MasterMixMeterProps> = ({
       {/* Clip Warning LEDs - Centered over meters */}
       <div className="flex items-center justify-center w-full mb-1">
         <div
-          className={`px-1.5 py-0.5 rounded text-[7px] font-mono font-black border transition-all ${
+          className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-black border transition-all ${
             meterLevels.isClipping
               ? 'bg-rose-600 border-rose-400 text-white shadow-[0_0_8px_#b5472a] animate-pulse'
               : 'bg-rose-950/20 border-white/5 text-stone-600'
@@ -186,7 +186,7 @@ export const MasterMixMeter: React.FC<MasterMixMeterProps> = ({
       {/* Dual Ladder Meters with Scale Legend */}
       <div className="flex items-center justify-center gap-1.5">
         {/* dB Scale Legend */}
-        <div className="flex flex-col justify-between h-32 text-[7px] font-mono text-stone-300 font-bold leading-none py-0.5 select-none text-right">
+        <div className="flex flex-col justify-between h-32 text-[10px] font-mono text-stone-300 font-bold leading-none py-0.5 select-none text-right">
           <span className="text-rose-300">+3</span>
           <span className="text-amber-300">0</span>
           <span className="text-amber-400">-3</span>
@@ -204,7 +204,7 @@ export const MasterMixMeter: React.FC<MasterMixMeterProps> = ({
       </div>
 
       {/* Numerical dBFS Readouts centered over the meters */}
-      <div className="flex items-center justify-center gap-1 w-full mt-1.5 px-0.5 text-[8px] font-mono">
+      <div className="flex items-center justify-center gap-1 w-full mt-1.5 px-0.5 text-[10px] font-mono">
         <span className="text-stone-400">PK:</span>
         <span
           className={`font-bold ${

@@ -295,7 +295,7 @@ export const GearPalette: React.FC<GearPaletteProps> = ({
                 }}
                 className={`group relative rounded-2xl p-2.5 transition-all shadow-sm backdrop-blur-md flex items-start gap-2.5 cursor-grab active:cursor-grabbing hover:shadow-lg active:scale-95 ${
                   isDiBox && isDiBoxHighlighted
-                    ? 'bg-orange-500/30 border-2 border-orange-300 shadow-2xl shadow-orange-500/80 ring-4 ring-orange-400 animate-bounce'
+                    ? 'bg-orange-500/30 border-2 border-orange-300 shadow-2xl shadow-orange-500/80 ring-4 ring-orange-400 animate-nudge'
                     : 'bg-white/5 hover:bg-white/10 border border-white/10 hover:border-orange-400/50'
                 }`}
               >
@@ -305,21 +305,27 @@ export const GearPalette: React.FC<GearPaletteProps> = ({
                 </div>
 
                 {/* Visual Equipment Icon */}
-                <div
-                  className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 shadow-inner border border-white/10 bg-black/40 backdrop-blur-md p-1 overflow-hidden"
-                >
-                  <StudioIcon iconType={item.iconType} size={34} color={item.color} />
+                <div className="relative shrink-0">
+                  <div
+                    className="w-11 h-11 rounded-xl flex items-center justify-center shadow-inner border border-white/10 bg-black/40 backdrop-blur-md p-1 overflow-hidden"
+                  >
+                    <StudioIcon iconType={item.iconType} size={34} color={item.color} />
+                  </div>
+                  {countPlaced > 0 && (
+                    <span
+                      title={`${countPlaced} placed on the plot`}
+                      aria-label={`${countPlaced} placed on the plot`}
+                      className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-orange-500 text-stone-950 border border-stone-950 text-[10px] font-black leading-none flex items-center justify-center"
+                    >
+                      {countPlaced}
+                    </span>
+                  )}
                 </div>
 
                 {/* Info & Badges */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-1">
                     <h3 className="text-xs font-black text-stone-100 truncate">{item.name}</h3>
-                    {countPlaced > 0 && (
-                      <span className="bg-orange-500/20 text-orange-300 border border-orange-500/30 text-[10px] px-2 py-0.2 rounded-full font-bold shrink-0">
-                        {countPlaced} placed
-                      </span>
-                    )}
                   </div>
 
                   {/* Show model subtitle strictly for Dynamic Microphones (polar pattern removed) */}
@@ -329,27 +335,27 @@ export const GearPalette: React.FC<GearPaletteProps> = ({
 
                   <div className="flex flex-wrap items-center gap-1 mt-1.5">
                     {item.transducerType === 'dynamic' && (
-                      <span className="bg-white/5 text-stone-300 border border-white/10 text-[9px] px-2 py-0.2 rounded-full font-medium">
+                      <span className="bg-white/5 text-stone-300 border border-white/10 text-[10px] px-2 py-0.2 rounded-full font-medium">
                         Dynamic
                       </span>
                     )}
                     {item.transducerType === 'condenser_large' && (
-                      <span className="bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[9px] px-2 py-0.2 rounded-full font-medium">
+                      <span className="bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[10px] px-2 py-0.2 rounded-full font-medium">
                         Large Diaphragm Condenser
                       </span>
                     )}
                     {item.transducerType === 'condenser_small' && (
-                      <span className="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[9px] px-2 py-0.2 rounded-full font-medium">
+                      <span className="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] px-2 py-0.2 rounded-full font-medium">
                         Small Diaphragm Condenser
                       </span>
                     )}
                     {item.transducerType === 'di' && (
-                      <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[9px] px-2 py-0.2 rounded-full font-medium">
+                      <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] px-2 py-0.2 rounded-full font-medium">
                         Direct Box
                       </span>
                     )}
                     {item.category === 'microphone' && item.polarPattern && (
-                      <span className="bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[9px] px-2 py-0.2 rounded-full font-medium">
+                      <span className="bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] px-2 py-0.2 rounded-full font-medium">
                         {item.polarPattern}
                       </span>
                     )}

@@ -217,7 +217,7 @@ export const GearItemNode: React.FC<GearItemNodeProps> = ({
           className="absolute -top-2 -left-2 z-40 group/err cursor-pointer hover:z-50"
           title={`${itemIssues.length} Setup Attention Needed`}
         >
-          <span className="w-5 h-5 rounded-full bg-rose-600 text-white font-black text-xs flex items-center justify-center shadow-lg shadow-rose-950/80 border-2 border-rose-300 animate-bounce">
+          <span className="w-5 h-5 rounded-full bg-rose-600 text-white font-black text-xs flex items-center justify-center shadow-lg shadow-rose-950/80 border-2 border-rose-300 animate-nudge">
             !
           </span>
 
