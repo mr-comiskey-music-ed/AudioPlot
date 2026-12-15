@@ -21,10 +21,20 @@ const HEALTH_STYLE: Record<string, string> = {
   unpatched: 'bg-white/10 border-white/20 text-stone-400',
 };
 
+// Shortest wording for the cells (the full names stay in each cell's tooltip), so a long chain fits.
+const shortLabel = (label: string): string =>
+  label
+    .replace(/^Snake IN #(\d+)$/, 'Snake $1')
+    .replace(/^Mixer CH (\d+)$/, 'CH $1')
+    .replace('Main PA Speakers', 'Main PA')
+    .replace('Stage Monitors & IEMs', 'Monitors')
+    .replace('Snake XLR Outs', 'Snake out')
+    .replace('Control Room Monitors', 'Control room');
+
 /**
  * The signal path for the selected gear as one horizontal line of cells, sized to sit in the middle of
  * the console toolbar (the empty space between "Console / Mixer" and the buttons). It adds no height to
- * the layout, so the plot keeps its room. The diagnosis is the health pill's tooltip and its text.
+ * the layout, so the plot keeps its room. The diagnosis is the health pill's tooltip.
  */
 export const SignalPathStrip: React.FC<SignalPathStripProps> = ({
   path,
@@ -38,13 +48,7 @@ export const SignalPathStrip: React.FC<SignalPathStripProps> = ({
   // The toolbar toggles the mixer on click; nothing in here should.
   const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 
-  if (!path) {
-    return (
-      <div className="hidden md:block flex-1 min-w-0 mx-4 text-[11px] text-stone-500 truncate" onClick={stop}>
-        Select gear on the plot to trace its signal path
-      </div>
-    );
-  }
+  if (!path) return <div className="flex-1" />;
 
   const targetGear = placedGear.find((g) => g.instanceId === path.selectedGearId);
   const targetName = (targetGear && getGearById(targetGear.gearId)?.name) || 'Selected gear';
@@ -77,7 +81,7 @@ export const SignalPathStrip: React.FC<SignalPathStripProps> = ({
                     : 'bg-white/5 border-white/10 text-stone-300 cursor-default'
                 }`}
               >
-                <span className="max-w-[110px] truncate">{node.label}</span>
+                <span className="max-w-[90px] truncate">{shortLabel(node.label)}</span>
                 {node.status === 'warning' && <AlertTriangle className="w-3 h-3 text-amber-400 shrink-0" />}
                 {node.status === 'muted' && <VolumeX className="w-3 h-3 text-rose-400 shrink-0" />}
               </button>
@@ -94,8 +98,7 @@ export const SignalPathStrip: React.FC<SignalPathStripProps> = ({
         {path.health === 'warning' && <AlertTriangle className="w-3 h-3" />}
         {path.health === 'muted' && <VolumeX className="w-3 h-3" />}
         {path.health === 'unpatched' && <Radio className="w-3 h-3" />}
-        <span className="hidden xl:inline max-w-[220px] truncate">{path.healthMessage}</span>
-        <span className="capitalize xl:hidden">{path.health}</span>
+        <span className="capitalize">{path.health}</span>
       </div>
 
       {path.health === 'warning' && primaryChannel && onUpdateChannel && (
@@ -113,7 +116,7 @@ export const SignalPathStrip: React.FC<SignalPathStripProps> = ({
           className="px-2 py-0.5 rounded-md bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/50 text-rose-300 text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer"
         >
           <Volume2 className="w-3 h-3" />
-          <span>Unmute CH {primaryChannel.channelNumber}</span>
+          <span>Unmute</span>
         </button>
       )}
 
