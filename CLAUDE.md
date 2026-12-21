@@ -31,10 +31,13 @@ the goal is students designing real setups with understanding.
   Share & Submit has "Include on the stage plot" checkboxes (Cables, Snake,
   Mics; Snake off also drops the input list). On the plot, mics use generic
   names (LDC, SDC, Kick Drum Mic, Tom Mic); the SM58/SM57 keep theirs.
-- Share & Submit has "Restore progress from a code": paste the last
-  code and it replaces the plot (asks first if the plot has work). For a
-  different computer or a cleared browser. It reads the code with the
-  same forgiving parser as batch grading.
+- The header button and its window are **Turn In** (was Share & Submit; same name in every lab, Dec 2026): "Turn in
+  your work", Your Name (placeholder "First name and last initial"), Your code + Copy Code, the PDF, then a closed
+  **Teacher tools** box: Grade codes (was Teacher Code Check), Make an assignment link (opens Tasks with the links
+  showing), and **Bring in a student's code** (was the student-facing "Restore progress from a code"; teacher only,
+  his call: a student box invites copying). Bring in replaces the plot (asks first if the plot has work), reads the
+  code with the batch parser, and never takes an edited code. The brought-in name is kept in memory only (never
+  autosaved); a code made under a different name carries it as `restoredFrom` (key `o`).
 - Learn progress is also kept in the browser (`audioplot:v1:learn`,
   `src/utils/learnProgress.ts`): furthest step, Think First picks, and
   whether Learn is done. No name.
@@ -60,9 +63,13 @@ the goal is students designing real setups with understanding.
   report were first built; SynthLab and MixerLab follow its approach.
   Keep the code format stable. Old student codes should keep working.
 - Teacher side: paste a whole class's codes, see grading results, and
-  pull up each student's work one at a time. The Teacher Code Check box
-  in Share & Submit takes one code or many and always opens the batch
+  pull up each student's work one at a time. The Grade codes box
+  in Turn In > Teacher tools takes one code or many and always opens the batch
   view; there is no separate single-code check.
+- Flags ⚑ (teacher only, list in the open row, review bar, CSV "Flags"): the same exact code pasted more than once
+  (with the names it sat next to), edited/damaged codes (shown, not listed as unreadable;
+  `decodeSubmissionForGrading`, strict `decodeSubmission` unchanged), brought in from another name's code, more
+  than one code with one name, and the same plot piece for piece under two names (6+ gear, 4+ cables).
 - The batch view and CSV have no Period column, sort or filter (codes come from Google Classroom, which
   already groups classes). The `p` key stays in the code format, so old codes still decode.
 
@@ -338,6 +345,7 @@ Format is frozen: changing keys, defaults, or the hash breaks old codes.
   every code, decodes, and grades. `BatchGradeModal` + `BatchReviewBar`
   show results and step through each student's plot. CSV export.
 - `ld` = learnDone (added Nov 2026; older codes don't have it).
+- `o` = restoredFrom (Dec 2026): the name on a code a teacher brought in, when a different name made this code.
 - `qz` = Quiz Mode record; cable letter `b` = Stereo Breakout (both Nov 2026). The breakout's default
   colour (`#8aa34f`) lives in the codec's `CABLE_COLORS`, `CH_COLORS` (quizEngine), `learnSteps.ts`,
   `StudioCanvas.tsx` and the icons; keep them the same (the in-progress cable in `CableLayer.tsx` is `#5d7430`).

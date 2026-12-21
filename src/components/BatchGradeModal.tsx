@@ -187,7 +187,7 @@ export const BatchGradeModal: React.FC<BatchGradeModalProps> = ({
                 )}
                 {result.duplicatesRemoved > 0 && (
                   <div>
-                    {result.duplicatesRemoved} exact duplicate code{result.duplicatesRemoved > 1 ? 's were' : ' was'} skipped.
+                    {result.duplicatesRemoved} code{result.duplicatesRemoved > 1 ? 's were' : ' was'} pasted more than once. Each is listed once and flagged ⚑ (two students may have turned in the same code).
                   </div>
                 )}
               </div>
@@ -280,9 +280,13 @@ export const BatchGradeModal: React.FC<BatchGradeModalProps> = ({
                                 Learn done
                               </span>
                             )}
-                            {e.hasMultipleSubmissions && (
-                              <span className="text-[10px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-1.5 rounded-full shrink-0">
-                                multiple codes
+                            {e.flags.length > 0 && (
+                              <span
+                                className="text-[10px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-1.5 rounded-full shrink-0"
+                                title={e.flags.join('\n')}
+                                data-testid="batch-flag"
+                              >
+                                ⚑{e.flags.length > 1 ? ` ${e.flags.length}` : ''}
                               </span>
                             )}
                           </span>
@@ -327,6 +331,13 @@ export const BatchGradeModal: React.FC<BatchGradeModalProps> = ({
                             <Eye className="w-3.5 h-3.5" /> View plot
                           </button>
                         </div>
+                        {open && e.flags.length > 0 && (
+                          <ul className="px-4 pt-1 text-[11px] text-amber-200 space-y-0.5 bg-white/[0.02]" data-testid="batch-flag-list">
+                            {e.flags.map((f) => (
+                              <li key={f}>⚑ {f}</li>
+                            ))}
+                          </ul>
+                        )}
                         {open && e.quiz && (
                           <QuizBatchDetails
                             grade={e.quiz}

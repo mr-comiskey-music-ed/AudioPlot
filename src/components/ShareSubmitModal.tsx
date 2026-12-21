@@ -14,6 +14,8 @@ import {
   ShieldCheck,
   AlertTriangle,
   RotateCcw,
+  GraduationCap,
+  Link2,
 } from 'lucide-react';
 import { StudioProjectState, RubricEvaluation } from '../types';
 import {
@@ -37,6 +39,10 @@ interface ShareSubmitModalProps {
   onRestoreCode?: (text: string) => boolean;
   /** True when the plot already has something on it (restoring replaces it). */
   hasWork?: boolean;
+  /** Name on the code a teacher brought in on this computer (memory only). A code made under another name records it. */
+  broughtIn?: string;
+  /** Teacher tools > Make an assignment link (opens Tasks with the links showing). */
+  onOpenAssignmentLinks?: () => void;
 }
 
 export const ShareSubmitModal: React.FC<ShareSubmitModalProps> = ({
@@ -49,7 +55,10 @@ export const ShareSubmitModal: React.FC<ShareSubmitModalProps> = ({
   onGradeCodes,
   onRestoreCode,
   hasWork = false,
+  broughtIn,
+  onOpenAssignmentLinks,
 }) => {
+  const [teacherOpen, setTeacherOpen] = useState(false);
   const [codeCopied, setCodeCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const codeAreaRef = useRef<HTMLTextAreaElement>(null);
@@ -74,7 +83,8 @@ export const ShareSubmitModal: React.FC<ShareSubmitModalProps> = ({
   const isNameValid = localName.trim().length > 0;
 
   // Update project studentName temporarily for the student code and PDF export
-  const updatedProject = { ...project, studentName: localName };
+  const restoredFrom = broughtIn && broughtIn.trim().toLowerCase() !== localName.trim().toLowerCase() ? broughtIn.trim() : undefined;
+  const updatedProject = { ...project, studentName: localName, restoredFrom };
   const studentCode = isNameValid ? String(cC(updatedProject)) : '';
 
   const handleNameChange = (val: string) => {
@@ -174,10 +184,10 @@ export const ShareSubmitModal: React.FC<ShareSubmitModalProps> = ({
             </div>
             <div>
               <h3 className="text-base font-extrabold text-stone-100">
-                Share & Export Studio Setup
+                Turn in your work
               </h3>
               <p className="text-xs text-stone-400">
-                Copy Your Code & Export PDF Stage Plot
+                Your code for Google Classroom, and a PDF of your stage plot
               </p>
             </div>
           </div>
@@ -202,23 +212,23 @@ export const ShareSubmitModal: React.FC<ShareSubmitModalProps> = ({
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-orange-300 flex items-center gap-1.5">
                 <User className="w-4 h-4 text-orange-400" />
-                Student Name <span className="text-orange-400">*</span>
+                Your Name <span className="text-orange-400">*</span>
               </span>
             </div>
             <p className="text-[11px] text-stone-300">
-              Enter your full name to label your student assignment code and exported report.
+              Your name goes inside your code and on the PDF. This app never saves it.
             </p>
             <input
               id="input-share-student-name"
               type="text"
               value={localName}
               onChange={(e) => handleNameChange(e.target.value)}
-              placeholder="Enter your full name (required)"
+              placeholder="First name and last initial"
               className="w-full bg-stone-900/90 border border-white/20 focus:border-orange-400 rounded-xl px-3 py-2 text-xs text-stone-100 outline-none backdrop-blur-xs transition-all placeholder:text-stone-500"
             />
             {!isNameValid && (
               <p className="text-[10px] text-amber-400 font-medium italic">
-                * Student name entry is required before copying the code or exporting the PDF.
+                * Type your name to get your code.
               </p>
             )}
           </div>
@@ -228,11 +238,11 @@ export const ShareSubmitModal: React.FC<ShareSubmitModalProps> = ({
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-teal-300 flex items-center gap-1.5">
                 <FileCheck className="w-4 h-4 text-teal-400" />
-                Student Assignment Code
+                Your code
               </span>
             </div>
             <p className="text-[11px] text-stone-300">
-              Copy this code and paste it into your Google Classroom assignment or send it to your teacher.
+              Copy this code and paste it into your Google Classroom assignment.
             </p>
 
             <div className="space-y-2">
@@ -241,7 +251,7 @@ export const ShareSubmitModal: React.FC<ShareSubmitModalProps> = ({
                 id="textarea-student-code"
                 readOnly
                 rows={3}
-                value={isNameValid ? studentCode : 'Please enter student name above to generate code string...'}
+                value={isNameValid ? studentCode : 'Type your name above to get your code.'}
                 className="w-full bg-stone-900/90 border border-white/20 rounded-xl p-2.5 text-[11px] text-teal-300 font-mono select-all outline-none resize-none backdrop-blur-xs"
                 placeholder="Student code string..."
               />
@@ -345,73 +355,28 @@ export const ShareSubmitModal: React.FC<ShareSubmitModalProps> = ({
             )}
           </div>
 
-          {/* Restore progress from a code the student saved earlier (new computer, cleared browser) */}
-          {onRestoreCode && (
-            <div className="px-4 py-3 bg-white/[0.03] border border-white/10 rounded-2xl">
-              <button
-                id="btn-toggle-restore-code"
-                onClick={() => setRestoreOpen((o) => !o)}
-                className="w-full flex items-center justify-between text-xs font-bold text-stone-300 hover:text-white cursor-pointer"
-                aria-expanded={restoreOpen}
-              >
-                <span className="flex items-center gap-1.5">
-                  <RotateCcw className="w-4 h-4 text-stone-400" />
-                  Restore progress from a code
-                </span>
-                <span className="text-[10px] font-semibold text-stone-500">{restoreOpen ? 'Hide' : 'Show'}</span>
-              </button>
-              {restoreOpen && (
-                <div className="mt-2 space-y-2">
-                  <p className="text-[11px] text-stone-400">
-                    Working on a different computer, or your browser lost your plot? Paste the last code you copied to pick up
-                    where you left off.
-                  </p>
-                  <textarea
-                    id="textarea-restore-code"
-                    rows={2}
-                    value={restoreInput}
-                    onChange={(e) => {
-                      setRestoreInput(e.target.value);
-                      setRestoreConfirm(false);
-                      if (restoreError) setRestoreError(null);
-                    }}
-                    placeholder="Paste your saved code..."
-                    className="w-full bg-stone-900/90 border border-white/25 focus:border-teal-400 rounded-xl p-2.5 text-[11px] text-teal-300 font-mono outline-none resize-none placeholder:text-stone-500"
-                  />
-                  {restoreError && (
-                    <p className="text-[11px] text-rose-400 font-bold flex items-center gap-1">
-                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                      <span>{restoreError}</span>
-                    </p>
-                  )}
-                  {restoreConfirm && (
-                    <p className="text-[11px] text-amber-300 font-bold">
-                      This replaces what is on your plot now. Press again to go ahead.
-                    </p>
-                  )}
-                  <button
-                    id="btn-restore-code"
-                    onClick={handleRestore}
-                    className={`w-full py-2 px-4 rounded-full font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                      restoreConfirm
-                        ? 'bg-amber-500 hover:bg-amber-400 text-stone-950'
-                        : 'bg-white/10 hover:bg-white/15 border border-white/20 text-stone-100'
-                    }`}
-                  >
-                    <RotateCcw className="w-4 h-4" />
-                    <span>{restoreConfirm ? 'Yes, replace my plot' : 'Restore my plot'}</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-
+          {/* Teacher tools: closed by default so students aren't pointed at them (same pattern in every lab). */}
+          <div className="px-4 py-3 bg-white/[0.03] border border-white/10 rounded-2xl">
+            <button
+              id="btn-toggle-teacher-tools"
+              onClick={() => setTeacherOpen((o) => !o)}
+              className="w-full flex items-center justify-between text-xs font-bold text-stone-300 hover:text-white cursor-pointer"
+              aria-expanded={teacherOpen}
+            >
+              <span className="flex items-center gap-1.5">
+                <GraduationCap className="w-4 h-4 text-stone-400" />
+                Teacher tools
+              </span>
+              <span className="text-[10px] font-semibold text-stone-500">{teacherOpen ? 'Hide' : 'Show'}</span>
+            </button>
+            {teacherOpen && (
+              <div className="mt-3 space-y-3">
           {/* Teacher Code Check Section (Orange Theme) */}
           <div className="p-4 bg-orange-500/10 border border-orange-500/30 rounded-2xl space-y-3 backdrop-blur-md">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-orange-300 flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-orange-400" />
-                Teacher Code Check
+                Grade codes
               </span>
             </div>
             <p className="text-[11px] text-stone-300">
@@ -442,9 +407,87 @@ export const ShareSubmitModal: React.FC<ShareSubmitModalProps> = ({
                 className="w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-stone-950 font-black text-xs shadow-lg shadow-orange-950/40 transition-all cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <ShieldCheck className="w-4 h-4" />
-                <span>Verify Grades</span>
+                <span>Grade codes</span>
               </button>
             </div>
+          </div>
+
+                {onOpenAssignmentLinks && (
+                  <button
+                    id="btn-open-assignment-links"
+                    onClick={() => {
+                      onClose();
+                      onOpenAssignmentLinks();
+                    }}
+                    className="w-full py-2 px-4 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-stone-100 font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                  >
+                    <Link2 className="w-4 h-4" />
+                    <span>Make an assignment link</span>
+                  </button>
+                )}
+
+                {/* Bring in a student's code: teacher only (his call: a student restore box invites copying). */}
+                {onRestoreCode && (
+                  <div className="p-4 bg-white/[0.03] border border-white/10 rounded-2xl">
+                    <button
+                      id="btn-toggle-restore-code"
+                      onClick={() => setRestoreOpen((o) => !o)}
+                      className="w-full flex items-center justify-between text-xs font-bold text-stone-300 hover:text-white cursor-pointer"
+                      aria-expanded={restoreOpen}
+                    >
+                      <span className="flex items-center gap-1.5">
+                        <RotateCcw className="w-4 h-4 text-stone-400" />
+                        Bring in a student&apos;s code
+                      </span>
+                      <span className="text-[10px] font-semibold text-stone-500">{restoreOpen ? 'Hide' : 'Show'}</span>
+                    </button>
+              {restoreOpen && (
+                <div className="mt-2 space-y-2">
+                  <p className="text-[11px] text-stone-400">
+                    For a student on a different computer, or whose browser lost their plot: paste their last code and it goes
+                    onto this computer&apos;s plot. If someone else then types their name on a code, it is flagged.
+                  </p>
+                  <textarea
+                    id="textarea-restore-code"
+                    rows={2}
+                    value={restoreInput}
+                    onChange={(e) => {
+                      setRestoreInput(e.target.value);
+                      setRestoreConfirm(false);
+                      if (restoreError) setRestoreError(null);
+                    }}
+                    placeholder="Paste the student's last code..."
+                    className="w-full bg-stone-900/90 border border-white/25 focus:border-teal-400 rounded-xl p-2.5 text-[11px] text-teal-300 font-mono outline-none resize-none placeholder:text-stone-500"
+                  />
+                  {restoreError && (
+                    <p className="text-[11px] text-rose-400 font-bold flex items-center gap-1">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{restoreError}</span>
+                    </p>
+                  )}
+                  {restoreConfirm && (
+                    <p className="text-[11px] text-amber-300 font-bold">
+                      Are you sure? This replaces what is on the plot now. Press again to go ahead.
+                    </p>
+                  )}
+                  <button
+                    id="btn-restore-code"
+                    onClick={handleRestore}
+                    className={`w-full py-2 px-4 rounded-full font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                      restoreConfirm
+                        ? 'bg-amber-500 hover:bg-amber-400 text-stone-950'
+                        : 'bg-white/10 hover:bg-white/15 border border-white/20 text-stone-100'
+                    }`}
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                    <span>{restoreConfirm ? 'Yes, bring it in' : 'Bring In'}</span>
+                  </button>
+                </div>
+              )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
 

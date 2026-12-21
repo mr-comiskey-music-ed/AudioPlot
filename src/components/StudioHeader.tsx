@@ -238,7 +238,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
 
 
 
-          {/* Autosave status: sits next to Share & Submit; the room is reserved so nothing shifts when it appears */}
+          {/* Autosave status: sits next to Turn In; the room is reserved so nothing shifts when it appears */}
           <div className="hidden lg:flex w-[68px] 2xl:w-[112px] justify-end shrink-0">{statusSlot}</div>
 
           {/* Share / Export Modal */}
@@ -249,7 +249,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
             title="Copy your submission code & export PDF report"
           >
             <Share2 className="w-3.5 h-3.5" />
-            <span>Share & Submit</span>
+            <span>Turn In</span>
           </button>}
         </div>
       </div>

@@ -97,10 +97,10 @@ const TOUR_STEPS: TourStep[] = [
   {
     id: 'metadata_and_submit',
     stepNumber: 6,
-    title: 'Share & Submit',
+    title: 'Turn In',
     tagline: 'Turn in your work',
     description:
-      'When you are done, click Share & Submit, type your name, and copy your code into Google Classroom. You can also download a PDF of your plot.',
+      'When you are done, click Turn In, type your name, and copy your code into Google Classroom. You can also download a PDF of your plot.',
     targetSelectors: ['#btn-share-submit'],
     directionHint: '',
     icon: <Share2 className="w-5 h-5 text-amber-400" />,

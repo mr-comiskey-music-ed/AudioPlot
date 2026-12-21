@@ -138,6 +138,9 @@ export default function App() {
   // Modals & Soundcheck state
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  // Name on a code the teacher brought in (Turn In > Teacher tools). Memory only, never autosaved.
+  const [broughtIn, setBroughtIn] = useState<string | undefined>();
+  const [tasksWithLinks, setTasksWithLinks] = useState(false);
   const [isTourOpen, setIsTourOpen] = useState(false);
   const [isChallengeModalOpen, setIsChallengeModalOpen] = useState(false);
   const [isPerfectionModalOpen, setIsPerfectionModalOpen] = useState(false);
@@ -1594,10 +1597,17 @@ export default function App() {
         studentName={studentName}
         onUpdateStudentName={setStudentName}
         hasWork={placedGear.length > 0 || connections.length > 0}
+        broughtIn={broughtIn}
+        onOpenAssignmentLinks={() => {
+          setTasksWithLinks(true);
+          setIsChallengeModalOpen(true);
+        }}
         onRestoreCode={(text) => {
           // The same forgiving reader the teacher uses, so a code pasted with extra text around it still works
-          const entry = parseBatch(text).entries[0];
+          // Never an edited code (the grader shows those flagged, but they don't go onto a plot)
+          const entry = parseBatch(text).entries.find((e) => !e.edited);
           if (!entry) return false;
+          setBroughtIn(entry.project.studentName || undefined);
           if (isPlayingAudio) {
             audioEngine.stop();
             setIsPlayingAudio(false);
@@ -1656,7 +1666,11 @@ export default function App() {
       {/* Challenge Selection Modal */}
       <ChallengeModal
         isOpen={isChallengeModalOpen}
-        onClose={() => setIsChallengeModalOpen(false)}
+        onClose={() => {
+          setIsChallengeModalOpen(false);
+          setTasksWithLinks(false);
+        }}
+        showLinks={tasksWithLinks}
         environment={environment}
         activeChallengeId={activeChallengeId}
         assignedTaskId={assignedTaskId}

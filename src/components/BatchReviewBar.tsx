@@ -37,6 +37,11 @@ export const BatchReviewBar: React.FC<BatchReviewBarProps> = ({ entry, position,
           {position + 1} of {total}
         </span>
         <span className="font-black text-white truncate max-w-[160px]">{entry.project.studentName || 'Unnamed student'}</span>
+        {entry.flags.length > 0 && (
+          <span className="text-[10px] font-bold text-amber-300" title={entry.flags.join('\n')}>
+            ⚑{entry.flags.length > 1 ? ` ${entry.flags.length}` : ''}
+          </span>
+        )}
         <span className="text-stone-400 truncate max-w-[180px] hidden sm:inline">
           {entry.challengeTitle}
         </span>

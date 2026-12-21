@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Trophy,
   X,
@@ -19,6 +19,8 @@ import { OPEN_TASKS, STUDIO_CHALLENGES, LIVE_STAGE_CHALLENGES } from '../data/ch
 import { copyText } from '../utils/copyText';
 
 interface ChallengeModalProps {
+  /** Open with the teacher's assignment links showing (Turn In > Teacher tools > Make an assignment link). */
+  showLinks?: boolean;
   isOpen: boolean;
   onClose: () => void;
   environment: EnvironmentMode;
@@ -50,9 +52,13 @@ export const ChallengeModal: React.FC<ChallengeModalProps> = ({
   onSelectChallenge,
   doneTaskIds = [],
   savedTaskIds = [],
+  showLinks = false,
 }) => {
   const [filter, setFilter] = useState<Filter>('all');
   const [showTeacherLinks, setShowTeacherLinks] = useState(false);
+  useEffect(() => {
+    if (isOpen && showLinks) setShowTeacherLinks(true);
+  }, [isOpen, showLinks]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   if (!isOpen) return null;

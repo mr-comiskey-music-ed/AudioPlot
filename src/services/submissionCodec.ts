@@ -40,6 +40,7 @@ const PROJECT_KEYS: Record<string, string> = {
   teacherName: 'tn', environment: 'e', activeChallengeId: 'a', notes: 'n', stageSize: 'z',
   learnDone: 'ld', // added Nov 2026; older codes simply don't have it
   quiz: 'qz', // Quiz Mode record (src/quiz), added Nov 2026
+  restoredFrom: 'o', // name on a code the teacher brought in, when the student typed a different name (Dec 2026)
 };
 const CHANNEL_KEYS: Record<string, string> = {
   label: 'l', phantomPower: 'p', gain: 'g', fader: 'f', pan: 'pn', solo: 'so', muted: 'mu',
@@ -218,13 +219,26 @@ export function encodeSubmission(project: StudioProjectState): string {
 
 /** Returns the project, or null if the code is incomplete, mistyped or edited. */
 export function decodeSubmission(code: string): StudioProjectState | null {
+  const d = decodeSubmissionForGrading(code);
+  return d && !d.edited ? d.project : null;
+}
+
+/**
+ * For the teacher's grader: also reads a code that unpacks but fails its checksum (hand-edited or damaged), so it can
+ * be shown with a flag instead of being listed as unreadable. Everything else uses the strict `decodeSubmission`.
+ */
+export function decodeSubmissionForGrading(code: string): { project: StudioProjectState; edited: boolean } | null {
   const raw = code.trim().replace(/\s+/g, '');
   const dot = raw.lastIndexOf('.');
   if (dot <= 0) return null;
   const json = LZString.decompressFromEncodedURIComponent(raw.slice(0, dot));
-  if (!json || hash(json) !== raw.slice(dot + 1)) return null;
+  if (!json) return null;
   try {
-    return unpackProject(JSON.parse(json));
+    const packed = JSON.parse(json);
+    const edited = hash(json) !== raw.slice(dot + 1);
+    // A failed checksum only counts as a code if it still unpacks to a plot (not stray text that happened to decompress).
+    if (edited && (!packed || typeof packed !== 'object' || !Array.isArray(packed.g))) return null;
+    return { project: unpackProject(packed), edited };
   } catch {
     return null;
   }

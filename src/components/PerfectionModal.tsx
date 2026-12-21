@@ -107,7 +107,7 @@ export const PerfectionModal: React.FC<PerfectionModalProps> = ({
               className="w-full sm:flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-stone-200 border border-white/10 font-bold text-xs transition-all"
             >
               <Share2 className="w-4 h-4 text-sky-400" />
-              <span>Share & Submit</span>
+              <span>Turn In</span>
             </button>
           </div>
           <p className="text-[11px] text-stone-500">Your finished plot is saved. Reopen this task any time to see it.</p>
