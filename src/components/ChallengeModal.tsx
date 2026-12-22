@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Trophy,
   X,
@@ -57,10 +57,8 @@ export const ChallengeModal: React.FC<ChallengeModalProps> = ({
   showLinks = false,
 }) => {
   const [filter, setFilter] = useState<Filter>('all');
-  const [showTeacherLinks, setShowTeacherLinks] = useState(false);
-  useEffect(() => {
-    if (isOpen && showLinks) setShowTeacherLinks(true);
-  }, [isOpen, showLinks]);
+  // Teacher links show only when opened from Turn In > Teacher tools > Make an assignment link (never a student toggle).
+  const showTeacherLinks = showLinks;
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [requireLearn, setRequireLearn] = useState(false);
 
@@ -259,16 +257,6 @@ export const ChallengeModal: React.FC<ChallengeModalProps> = ({
             ))}
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-stone-400 cursor-pointer select-none px-1">
-            <input
-              type="checkbox"
-              checked={showTeacherLinks}
-              onChange={(e) => setShowTeacherLinks(e.target.checked)}
-              className="accent-sky-500"
-            />
-            <GraduationCap className="w-3.5 h-3.5 text-sky-400" />
-            <span>Teacher: show assignment links</span>
-          </label>
         </div>
 
         {showTeacherLinks && (

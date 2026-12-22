@@ -143,7 +143,8 @@ master bus → snake outputs (MAIN L/R, MON 1/2) → PA / monitors.
 ## Tasks and challenges (`src/data/challenges.ts`)
 - No task = sandbox (`SANDBOX_ID = 'sandbox'`): checks run, no grade.
 - Teachers assign a task with an assignment link (`?task=<id>`), made
-  in `ChallengeModal`.
+  in `ChallengeModal`. The links show only when it's opened from Turn In > Teacher tools > Make an
+  assignment link (`showLinks`); the student Tasks window has no teacher toggle (his call, Dec 2026).
 - "Require Learn first" (Dec 2026, a checkbox above the teacher links) adds `&learn=1`: the link opens
   Learn once the restore prompt is answered (only while Learn isn't done), Learn's finish button reads
   "Next: <task>" and returns to the task, Turn In shows "Not finished yet!" + Go to Learn until it's done,
