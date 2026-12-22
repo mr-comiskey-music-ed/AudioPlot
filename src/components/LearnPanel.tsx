@@ -37,6 +37,8 @@ interface LearnPanelProps {
   onOpenReference: () => void;
   onTryItYourself: () => void;
   onExit: () => void;
+  /** Under an assignment link that required Learn: the finish button reads "Next: <task>" and goes there. */
+  nextTaskTitle?: string | null;
 }
 
 const TOTAL = LEARN_STEPS.length;
@@ -57,6 +59,7 @@ export const LearnPanel: React.FC<LearnPanelProps> = ({
   onOpenReference,
   onTryItYourself,
   onExit,
+  nextTaskTitle,
 }) => {
   const step = LEARN_STEPS[stepIndex];
   const results = step ? step.missions.map((m) => m.check(plot)) : [];
@@ -161,7 +164,7 @@ export const LearnPanel: React.FC<LearnPanelProps> = ({
                 onClick={onTryItYourself}
                 className="w-full px-3 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-stone-950 font-black cursor-pointer"
               >
-                Try it yourself
+                {nextTaskTitle ? `Next: ${nextTaskTitle}` : 'Try it yourself'}
               </button>
               <button
                 onClick={() => onGoTo(0)}

@@ -290,7 +290,7 @@ export function downloadBatchCsv(entries: BatchEntry[], quizPart3: Map<number, n
       e.project.studentName,
       e.challengeTitle,
       e.project.environment === 'live_stage' ? 'Live Stage' : 'Studio',
-      e.project.learnDone ? 'Yes' : 'No',
+      (e.project.learnDone ? 'Yes' : 'No') + (e.project.learnAssigned ? ' (assigned)' : ''),
       e.evaluation.totalScore,
       e.evaluation.maxTotalScore,
       e.evaluation.percentage,

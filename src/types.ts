@@ -178,6 +178,8 @@ export interface StudioProjectState {
   activeChallengeId?: string | null;
   /** True once the student finished Learn (shown in batch grading). Missing = not done. */
   learnDone?: boolean;
+  /** The assignment link required Learn (`&learn=1`, key `la`). Missing = not required. */
+  learnAssigned?: boolean;
   /** Name on a code the teacher brought in on this computer, set only on a code made under a different name (key `o`). Never autosaved. */
   restoredFrom?: string;
   /** Room size chosen by the student; missing = standard. */

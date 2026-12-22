@@ -43,6 +43,8 @@ interface ShareSubmitModalProps {
   broughtIn?: string;
   /** Teacher tools > Make an assignment link (opens Tasks with the links showing). */
   onOpenAssignmentLinks?: () => void;
+  /** The assignment link required Learn and it isn't finished: open it. */
+  onOpenLearn?: () => void;
 }
 
 export const ShareSubmitModal: React.FC<ShareSubmitModalProps> = ({
@@ -57,6 +59,7 @@ export const ShareSubmitModal: React.FC<ShareSubmitModalProps> = ({
   hasWork = false,
   broughtIn,
   onOpenAssignmentLinks,
+  onOpenLearn,
 }) => {
   const [teacherOpen, setTeacherOpen] = useState(false);
   const [codeCopied, setCodeCopied] = useState(false);
@@ -200,6 +203,23 @@ export const ShareSubmitModal: React.FC<ShareSubmitModalProps> = ({
         </div>
 
         <div className="space-y-4 overflow-y-auto pr-1">
+          {project.learnAssigned && !project.learnDone && (
+            <div className="p-3 rounded-2xl border border-amber-400/50 bg-amber-500/10 text-[11px] text-amber-100/90 leading-relaxed flex items-center justify-between gap-3" data-testid="learn-required">
+              <span>
+                <strong className="text-amber-300">Not finished yet!</strong> Learn is part of this assignment. Finish all
+                its steps, then make your code.
+              </span>
+              {onOpenLearn && (
+                <button
+                  onClick={onOpenLearn}
+                  className="shrink-0 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black cursor-pointer"
+                >
+                  Go to Learn
+                </button>
+              )}
+            </div>
+          )}
+
           {/* Student Name Entry Section */}
           {evaluation.isSandbox && (
             <div className="p-3 rounded-2xl border border-dashed border-amber-400/50 bg-amber-500/10 text-[11px] text-amber-100/90 leading-relaxed">

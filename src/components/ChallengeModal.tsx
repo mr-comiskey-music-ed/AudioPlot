@@ -36,11 +36,13 @@ interface ChallengeModalProps {
 type Filter = 'all' | 'recording_studio' | 'live_stage';
 
 /** Link that opens AudioPlot straight into one task (for Google Classroom). */
-export function buildTaskLink(taskId: string): string {
+export function buildTaskLink(taskId: string, requireLearn = false): string {
   const url = new URL(window.location.href);
   url.search = '';
   url.hash = '';
   url.searchParams.set('task', taskId);
+  // Learn as a required first step: the link opens Learn first (until it's done), then the task.
+  if (requireLearn) url.searchParams.set('learn', '1');
   return url.toString();
 }
 
@@ -60,6 +62,7 @@ export const ChallengeModal: React.FC<ChallengeModalProps> = ({
     if (isOpen && showLinks) setShowTeacherLinks(true);
   }, [isOpen, showLinks]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [requireLearn, setRequireLearn] = useState(false);
 
   if (!isOpen) return null;
 
@@ -67,7 +70,7 @@ export const ChallengeModal: React.FC<ChallengeModalProps> = ({
     filter === 'all' ? list : list.filter((t) => t.environment === filter);
 
   const copyLink = async (taskId: string) => {
-    const ok = await copyText(buildTaskLink(taskId));
+    const ok = await copyText(buildTaskLink(taskId, requireLearn));
     if (ok) {
       setCopiedId(taskId);
       window.setTimeout(() => setCopiedId((id) => (id === taskId ? null : id)), 2000);
@@ -273,6 +276,22 @@ export const ChallengeModal: React.FC<ChallengeModalProps> = ({
             Each link opens AudioPlot straight into that task, graded against it. Students' submission codes
             record the task, so batch grading shows which task each student did. Without a link, students
             start in the ungraded sandbox.
+            <label className="mt-2 flex items-start gap-2 cursor-pointer select-none text-sky-50" data-testid="require-learn">
+              <input
+                type="checkbox"
+                checked={requireLearn}
+                onChange={(e) => {
+                  setRequireLearn(e.target.checked);
+                  setCopiedId(null);
+                }}
+                className="mt-0.5 accent-sky-500"
+              />
+              <span>
+                <strong>Require Learn first.</strong> The link opens Learn (all 11 steps) before the task, Learn's last
+                button goes on to the task, and Turn In says &ldquo;Not finished yet!&rdquo; until Learn is done. Your
+                batch grading marks Learn as assigned.
+              </span>
+            </label>
           </div>
         )}
 

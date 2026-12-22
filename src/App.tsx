@@ -80,6 +80,11 @@ export default function App() {
   const [activeChallengeId, setActiveChallengeId] = useState<string | null>(null);
   // Task the teacher assigned via an assignment link (?task=...), if any.
   const [assignedTaskId, setAssignedTaskId] = useState<string | null>(null);
+  // The assignment link required Learn first (`?task=<id>&learn=1`).
+  const [learnRequired] = useState(() => {
+    const q = new URLSearchParams(window.location.search);
+    return q.get('learn') === '1' && !!q.get('task');
+  });
   // The Four Questions reference (a modal). Learn itself is the guided build below.
   const [isLearnOpen, setIsLearnOpen] = useState(false);
   // Guided Learn: null = not in Learn. step === LEARN_STEPS.length is the finish screen.
@@ -420,10 +425,11 @@ export default function App() {
       activeChallengeId: activeChallengeId ?? SANDBOX_ID,
       stageSize: stageSize === 'standard' ? undefined : stageSize,
       learnDone: learnProgress.done || undefined,
+      learnAssigned: learnRequired || undefined,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
-  }, [projectTitle, studentName, period, className, environment, placedGear, connections, mixerChannels, masterBus, activeChallengeId, stageSize, learnProgress.done]);
+  }, [projectTitle, studentName, period, className, environment, placedGear, connections, mixerChannels, masterBus, activeChallengeId, stageSize, learnProgress.done, learnRequired]);
 
   // ---------- Autosave (kept in this browser only; see utils/autosave.ts) ----------
   // Not used for shared-plot links. Each assignment link has its own slot. If a plot was saved on an
@@ -1035,6 +1041,16 @@ export default function App() {
     setLearn({ step: start });
   };
 
+  // An assignment link that requires Learn opens it first (once per visit), after any restore prompt is
+  // answered and the task's own plot is on screen, so Exit / "Next: <task>" comes back to the task.
+  const autoLearnRef = useRef(false);
+  useEffect(() => {
+    if (!learnRequired || autoLearnRef.current || learnProgress.done || learn || restoreOffer || quizRec) return;
+    if (!assignedTaskId || activeChallengeId !== assignedTaskId) return;
+    autoLearnRef.current = true;
+    handleEnterLearn();
+  }, [learnRequired, learnProgress.done, learn, restoreOffer, quizRec, assignedTaskId, activeChallengeId]);
+
   /** Move to a step. The student's plot stays as it is within a part; crossing between studio and live
    *  swaps to the other part's plot (theirs if they built one, otherwise a ready-made one). */
   const handleLearnGoTo = (index: number) => {
@@ -1497,7 +1513,8 @@ export default function App() {
             onRestartStep={() => handleLearnRestartStep(learn.step)}
             onToggleSoundcheck={handleToggleAudio}
             onOpenReference={() => setIsLearnOpen(true)}
-            onTryItYourself={outOfLearn(() => setIsChallengeModalOpen(true))}
+            onTryItYourself={learnRequired && assignedTaskId ? outOfLearn(() => {}) : outOfLearn(() => setIsChallengeModalOpen(true))}
+            nextTaskTitle={learnRequired && assignedTaskId ? getTaskById(assignedTaskId)?.title.split(':').pop()?.trim() : null}
             onExit={handleExitLearn}
           />
         ) : (
@@ -1598,6 +1615,10 @@ export default function App() {
         onUpdateStudentName={setStudentName}
         hasWork={placedGear.length > 0 || connections.length > 0}
         broughtIn={broughtIn}
+        onOpenLearn={() => {
+          setIsShareModalOpen(false);
+          handleEnterLearn();
+        }}
         onOpenAssignmentLinks={() => {
           setTasksWithLinks(true);
           setIsChallengeModalOpen(true);

@@ -144,6 +144,10 @@ master bus → snake outputs (MAIN L/R, MON 1/2) → PA / monitors.
 - No task = sandbox (`SANDBOX_ID = 'sandbox'`): checks run, no grade.
 - Teachers assign a task with an assignment link (`?task=<id>`), made
   in `ChallengeModal`.
+- "Require Learn first" (Dec 2026, a checkbox above the teacher links) adds `&learn=1`: the link opens
+  Learn once the restore prompt is answered (only while Learn isn't done), Learn's finish button reads
+  "Next: <task>" and returns to the task, Turn In shows "Not finished yet!" + Go to Learn until it's done,
+  and the code carries `la` (`learnAssigned`): batch shows "Learn not done", the CSV "No (assigned)".
 - Open tasks (student picks ≥ 4 instruments): `open_studio`,
   `open_live`.
 - Studio challenges (instruments pre-placed): `studio_singer_songwriter`
@@ -346,6 +350,7 @@ Format is frozen: changing keys, defaults, or the hash breaks old codes.
   show results and step through each student's plot. CSV export.
 - `ld` = learnDone (added Nov 2026; older codes don't have it).
 - `o` = restoredFrom (Dec 2026): the name on a code a teacher brought in, when a different name made this code.
+- `la` = learnAssigned (Dec 2026): the assignment link required Learn.
 - `qz` = Quiz Mode record; cable letter `b` = Stereo Breakout (both Nov 2026). The breakout's default
   colour (`#8aa34f`) lives in the codec's `CABLE_COLORS`, `CH_COLORS` (quizEngine), `learnSteps.ts`,
   `StudioCanvas.tsx` and the icons; keep them the same (the in-progress cable in `CableLayer.tsx` is `#5d7430`).

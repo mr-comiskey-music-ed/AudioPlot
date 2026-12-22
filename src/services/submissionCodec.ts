@@ -41,6 +41,7 @@ const PROJECT_KEYS: Record<string, string> = {
   learnDone: 'ld', // added Nov 2026; older codes simply don't have it
   quiz: 'qz', // Quiz Mode record (src/quiz), added Nov 2026
   restoredFrom: 'o', // name on a code the teacher brought in, when the student typed a different name (Dec 2026)
+  learnAssigned: 'la', // the assignment link required Learn (`&learn=1`, Dec 2026)
 };
 const CHANNEL_KEYS: Record<string, string> = {
   label: 'l', phantomPower: 'p', gain: 'g', fader: 'f', pan: 'pn', solo: 'so', muted: 'mu',
